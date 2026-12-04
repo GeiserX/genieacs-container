@@ -8,6 +8,7 @@
   <a href="https://github.com/GeiserX/genieacs-container/blob/main/LICENSE"><img src="https://img.shields.io/github/license/GeiserX/genieacs-container?style=flat-square" alt="License"></a>
   <a href="https://hub.docker.com/r/drumsergio/genieacs"><img src="https://img.shields.io/docker/pulls/drumsergio/genieacs?style=flat-square&logo=docker" alt="Docker Pulls"></a>
   <a href="https://artifacthub.io/packages/helm/genieacs/genieacs"><img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/genieacs&style=flat-square" alt="Artifact Hub"></a>
+  <a href="https://owndata.club/projects/genieacs/"><img src="https://owndata.club/assets/badge/member.svg" alt="Member of OwnDataClub"></a>
 </p>
 
 **genieacs-container** is a Docker image and a Helm chart for [GenieACS](https://genieacs.com), the open-source TR-069 ACS that manages routers, ONTs and other CPE devices. GenieACS ships no container of its own; this image runs its four services in one container, for amd64 and arm64, with MongoDB beside it on Docker Compose or on Kubernetes. It packages GenieACS 1.2.16 and does not change it.
