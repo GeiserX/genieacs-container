@@ -8,8 +8,8 @@ genieacs-container is free and open source, built and maintained by one develope
 
 | What you get | Provider | Good for |
 |---|---|---|
-| 20% off your first plan (code `ZETQINFOOMAB`) | [Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB) | a Linux VPS, ready for Docker, to run GenieACS and MongoDB with the [compose file](getting-started.md) |
-| $20 of starter credit | [Railway](https://railway.com?referralCode=QfZlHJ) | running Git repos and Docker containers as a managed service, no server to look after |
+| Up to 20% off your first plan of 12 months or more (code `ZETQINFOOMAB`) | [Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB) | a Linux VPS, ready for Docker, to run GenieACS and MongoDB with the [compose file](getting-started.md) |
+| $20 of credit once you upgrade to a paid plan | [Railway](https://railway.com?referralCode=QfZlHJ) | running Git repos and Docker containers as a managed service, no server to look after |
 | Seeed's current referral promotions, which vary and are not always on | [Seeed Studio](https://www.seeedstudio.com/?ref=z9chjIn) | mini PCs and single-board computers to host the ACS at home, Home Assistant Green for [genieacs-ha](https://github.com/GeiserX/genieacs-ha), and sensors |
 
 See every affiliate offer and way to support GeiserX on [geiserx.github.io/referrals](https://geiserx.github.io/referrals/).
