@@ -136,9 +136,9 @@ flowchart LR
 - The Ansible collection, the MCP server, the Home Assistant integration and the simulator are on [Related projects](related.md).
 - To build the image or send a fix, read [Development](development.md).
 
-## Support this project
+## Useful tools & discounts
 
-genieacs-container is free. Hosting and hardware discounts, CashPilot and the direct ways to back the work are on [Support this project](support.md).
+Looking for a VPS to run the ACS, homelab hardware to host it at home, or uptime monitoring for it? See [Tools & Discounts](tools.md).
 
 ## License
 

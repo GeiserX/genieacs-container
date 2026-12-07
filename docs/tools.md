@@ -1,0 +1,23 @@
+# Useful tools & discounts
+
+Tools and discounts that pair well with genieacs-container, from a server for the ACS and MongoDB to the homelab hardware and uptime monitoring around it.
+
+## Hosting and hardware
+
+| Tool | How it helps | Discount / code |
+|---|---|---|
+| [Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB) | A Docker-ready Linux VPS to run GenieACS and MongoDB with the [compose file](getting-started.md) | **Up to 20% off** your first 12+ month plan (code `ZETQINFOOMAB`) |
+| [Webdock](https://webdock.io/?via=d447af) | A European Linux VPS for Docker stacks, a second choice for hosting the ACS | — |
+| [Seeed Studio](https://www.seeedstudio.com/?ref=z9chjIn) | Homelab networking hardware: mini PCs and single-board computers to host the ACS at home, Home Assistant Green for [genieacs-ha](https://github.com/GeiserX/genieacs-ha), and sensors | Seeed's current promotions |
+| [Better Stack](https://betterstack.com/?ref=b-kcns) | Uptime monitoring for the ACS endpoints (CWMP, NBI, UI), with alerts and a status page | — |
+
+## Companion projects
+
+- **[CashPilot](https://github.com/GeiserX/CashPilot)**: another GeiserX project, a self-hosted dashboard that puts idle homelab hardware to work.
+- All curated tools and discounts across GeiserX projects: **[geiserx.github.io/referrals](https://geiserx.github.io/referrals/)**.
+
+## Support
+
+If genieacs-container saved you time, a star on [GitHub](https://github.com/GeiserX/genieacs-container) helps other people find the project. You can also back the work directly on [GitHub Sponsors](https://github.com/sponsors/geiserx) or [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).
+
+<sub>Some links on this page may be affiliate links — if you use them, the author may earn a small commission at no extra cost to you, which helps keep genieacs-container maintained.</sub>

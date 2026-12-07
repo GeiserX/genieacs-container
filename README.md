@@ -61,19 +61,18 @@ The documentation lives at **[geiserx.github.io/genieacs-container](https://geis
 
 [genieacs-ansible](https://github.com/GeiserX/genieacs-ansible), [genieacs-mcp](https://github.com/GeiserX/genieacs-mcp), [genieacs-ha](https://github.com/GeiserX/genieacs-ha), [genieacs-services](https://github.com/GeiserX/genieacs-services), [genieacs-sim-container](https://github.com/GeiserX/genieacs-sim-container), and [n8n-nodes-genieacs](https://github.com/GeiserX/n8n-nodes-genieacs) (archived).
 
-## Support this project
+## Useful tools & discounts
 
-Some links below are referral links — using them supports this project at no extra cost to you.
+If you are hosting the ACS on a VPS or in a homelab, these tools and discounts pair well with genieacs-container:
 
-- Up to 20% off your first 12+ month plan at [Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB) (code `ZETQINFOOMAB`): a Linux VPS, ready for Docker, to run this ACS and MongoDB.
-- $20 credit at [Railway](https://railway.com?referralCode=QfZlHJ) when you upgrade to a paid plan: run Git repos and Docker containers as a managed service.
-- Seeed's current promotions for referred buyers at [Seeed Studio](https://www.seeedstudio.com/?ref=z9chjIn): mini PCs, single-board computers and sensors for a homelab ACS.
+- **[Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB)** — a Docker-ready Linux VPS for GenieACS and MongoDB; **up to 20% off** your first 12+ month plan (code `ZETQINFOOMAB`).
+- **[Webdock](https://webdock.io/?via=d447af)** — a European Linux VPS for Docker stacks.
+- **[Seeed Studio](https://www.seeedstudio.com/?ref=z9chjIn)** — homelab networking hardware: mini PCs, single-board computers and sensors to host the ACS at home.
+- **[Better Stack](https://betterstack.com/?ref=b-kcns)** — uptime monitoring and alerts for the ACS endpoints.
+- **[CashPilot](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
+- More tools and discounts across GeiserX projects: **[geiserx.github.io/referrals](https://geiserx.github.io/referrals/)**, and the [Tools & Discounts page](https://geiserx.github.io/genieacs-container/tools/) has the details.
 
-Every GeiserX discount and way to help is on [geiserx.github.io/referrals](https://geiserx.github.io/referrals/), and the [support page](https://geiserx.github.io/genieacs-container/support/) has the full list.
-
-[CashPilot](https://github.com/GeiserX/CashPilot) is a self-hosted dashboard that runs passive-income apps on hardware you already have. What it earns depends on your country, ISP and hardware. Its sign-up links are referral links that also support these projects.
-
-A star on GitHub helps other people find the project. You can also back the work on [GitHub Sponsors](https://github.com/sponsors/geiserx) or [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).
+<sub>Some links above may be affiliate links — if you use them, the author may earn a small commission at no extra cost to you, which helps keep genieacs-container maintained. Direct support: [GitHub Sponsors](https://github.com/sponsors/geiserx) · [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).</sub>
 
 ## License
 
