@@ -6,11 +6,13 @@ Tools and discounts that pair well with genieacs-container, from a server for th
 
 | Tool | How it helps | Discount / code |
 |---|---|---|
-| [Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB) | A Docker-ready Linux VPS to run GenieACS and MongoDB with the [compose file](getting-started.md) | **Up to 20% off** your first 12+ month plan (code `ZETQINFOOMAB`) |
+| [Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB) | A Docker-ready Linux VPS to run GenieACS and MongoDB with the [compose file](getting-started.md) | **Up to 20% off** your first 12+ month plan for new customers (code `ZETQINFOOMAB`) |
 | [Webdock](https://webdock.io/?via=d447af) | A European Linux VPS for Docker stacks, a second choice for hosting the ACS | — |
 | [Unraid](https://unraid.net/pricing?via=b4de8c) | NAS and Docker/VM OS to host the ACS and MongoDB on your own homelab server; GenieACS installs from the Community Applications tab via `GeiserX/docker-templates` | — |
 | [Seeed Studio](https://www.seeedstudio.com/?ref=z9chjIn) | Homelab networking hardware: mini PCs and single-board computers to host the ACS at home, Home Assistant Green for [genieacs-ha](https://github.com/GeiserX/genieacs-ha), and sensors | Seeed's current promotions |
 | [Better Stack](https://betterstack.com/?ref=b-kcns) | Uptime monitoring for the ACS endpoints (CWMP, NBI, UI), with alerts and a status page | — |
+
+> **VPS security note:** The GenieACS NBI (port `7557`) has no built-in authentication. Before starting Compose on a public VPS, bind port `7557` to host loopback (`127.0.0.1:7557:7557`) and reach it over an SSH tunnel or private network, or block it with an external firewall.
 
 ## Companion projects
 
