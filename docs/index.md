@@ -136,6 +136,10 @@ flowchart LR
 - The Ansible collection, the MCP server, the Home Assistant integration and the simulator are on [Related projects](related.md).
 - To build the image or send a fix, read [Development](development.md).
 
+## Useful tools & discounts
+
+Looking for a VPS to run the ACS, homelab hardware to host it at home, or uptime monitoring for it? See [Tools & Discounts](tools.md).
+
 ## License
 
 genieacs-container (the Dockerfile, the chart and the scripts) is released under the [GPL-3.0-or-later](https://github.com/GeiserX/genieacs-container/blob/main/LICENSE) license. GenieACS, which the image packages, is [AGPL-3.0](https://github.com/genieacs/genieacs/blob/master/LICENSE).

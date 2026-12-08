@@ -31,6 +31,7 @@ nav = [
       { "Related projects" = "related.md" },
     ] },
   { Development = "development.md" },
+  { "Tools & Discounts" = "tools.md" },
 ]
 
 [project.validation]

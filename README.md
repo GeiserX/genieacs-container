@@ -61,6 +61,20 @@ The documentation lives at **[geiserx.github.io/genieacs-container](https://geis
 
 [genieacs-ansible](https://github.com/GeiserX/genieacs-ansible), [genieacs-mcp](https://github.com/GeiserX/genieacs-mcp), [genieacs-ha](https://github.com/GeiserX/genieacs-ha), [genieacs-services](https://github.com/GeiserX/genieacs-services), [genieacs-sim-container](https://github.com/GeiserX/genieacs-sim-container), and [n8n-nodes-genieacs](https://github.com/GeiserX/n8n-nodes-genieacs) (archived).
 
+## Useful tools & discounts
+
+If you are hosting the ACS on a VPS or in a homelab, these tools and discounts pair well with genieacs-container:
+
+- **[Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB)** — a Docker-ready Linux VPS for GenieACS and MongoDB; **up to 20% off** your first 12+ month plan (code `ZETQINFOOMAB`).
+- **[Webdock](https://webdock.io/?via=d447af)** — a European Linux VPS for Docker stacks.
+- **[Unraid](https://unraid.net/pricing?via=b4de8c)** — NAS and Docker/VM OS to host the ACS and MongoDB on your own homelab server; GenieACS installs from the Community Applications tab via `GeiserX/docker-templates`.
+- **[Seeed Studio](https://www.seeedstudio.com/?ref=z9chjIn)** — homelab networking hardware: mini PCs, single-board computers and sensors to host the ACS at home.
+- **[Better Stack](https://betterstack.com/?ref=b-kcns)** — uptime monitoring and alerts for the ACS endpoints.
+- **[CashPilot](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
+- More tools and discounts across GeiserX projects: **[geiserx.github.io/referrals](https://geiserx.github.io/referrals/)**, and the [Tools & Discounts page](https://geiserx.github.io/genieacs-container/tools/) has the details.
+
+<sub>Some links above may be affiliate links — if you use them, the author may earn a small commission at no extra cost to you, which helps keep genieacs-container maintained. Direct support: [GitHub Sponsors](https://github.com/sponsors/geiserx) · [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).</sub>
+
 ## License
 
 [GPL-3.0-or-later](https://github.com/GeiserX/genieacs-container/blob/main/LICENSE) for this repository (the Dockerfile, the chart and the scripts); the GenieACS it packages is [AGPL-3.0](https://github.com/genieacs/genieacs/blob/master/LICENSE).
