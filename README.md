@@ -67,6 +67,7 @@ If you are hosting the ACS on a VPS or in a homelab, these tools and discounts p
 
 - **[Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB)** — a Docker-ready Linux VPS for GenieACS and MongoDB; **up to 20% off** your first 12+ month plan (code `ZETQINFOOMAB`).
 - **[Webdock](https://webdock.io/?via=d447af)** — a European Linux VPS for Docker stacks.
+- **[Unraid](https://unraid.net/pricing?via=b4de8c)** — NAS and Docker/VM OS to host the ACS and MongoDB on your own homelab server; GenieACS installs from the Community Applications tab via `GeiserX/docker-templates`.
 - **[Seeed Studio](https://www.seeedstudio.com/?ref=z9chjIn)** — homelab networking hardware: mini PCs, single-board computers and sensors to host the ACS at home.
 - **[Better Stack](https://betterstack.com/?ref=b-kcns)** — uptime monitoring and alerts for the ACS endpoints.
 - **[CashPilot](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
