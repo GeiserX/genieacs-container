@@ -11,5 +11,6 @@
 - [How it works](<https://geiserx.github.io/genieacs-container/how-it-works/index.md>)
 - [Home](<https://geiserx.github.io/genieacs-container/index.md>)
 - [Related projects](<https://geiserx.github.io/genieacs-container/related/index.md>)
+- [Tools & Discounts](<https://geiserx.github.io/genieacs-container/tools/index.md>)
 - [Troubleshooting](<https://geiserx.github.io/genieacs-container/troubleshooting/index.md>)
 - [Usage](<https://geiserx.github.io/genieacs-container/usage/index.md>)
