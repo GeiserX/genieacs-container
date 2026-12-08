@@ -12,7 +12,7 @@ Tools and discounts that pair well with genieacs-container, from a server for th
 | [Seeed Studio](https://www.seeedstudio.com/?ref=z9chjIn) | Homelab networking hardware: mini PCs and single-board computers to host the ACS at home, Home Assistant Green for [genieacs-ha](https://github.com/GeiserX/genieacs-ha), and sensors | Seeed's current promotions |
 | [Better Stack](https://betterstack.com/?ref=b-kcns) | Uptime monitoring for the ACS endpoints (CWMP, NBI, UI), with alerts and a status page | — |
 
-> **VPS security note:** The GenieACS NBI (port `7557`) has no built-in authentication. Before starting Compose on a public VPS, bind port `7557` to host loopback (`127.0.0.1:7557:7557`) and reach it over an SSH tunnel or private network, or block it with an external firewall.
+> **VPS security note:** The GenieACS NBI (port `7557`) has no built-in authentication. Before starting Compose on a public VPS, bind port `7557` to host loopback (`127.0.0.1:7557:7557`) and reach it over an SSH tunnel, or bind it to the VPS's private-network interface and restrict access to trusted clients with a firewall.
 
 ## Companion projects
 
