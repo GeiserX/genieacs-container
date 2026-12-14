@@ -6,5 +6,7 @@
     delaycompress
     dateext
     missingok
+    notifempty
+    copytruncate
     su genieacs genieacs
 }

@@ -1,17 +1,15 @@
 # syntax=docker/dockerfile:1
-############################
-# GenieACS v1.2.16.0 Dockerfile #
 ####################################################################
+# GenieACS v1.2.16 Dockerfile                                      #
 # docker buildx build --platform linux/amd64,linux/arm64 \         #
-#   -t drumsergio/genieacs:1.2.16.0 -t drumsergio/genieacs:latest \ #
+#   -t drumsergio/genieacs:1.2.16.x -t drumsergio/genieacs:latest \#
 #   --push .                                                       #
 ####################################################################
 FROM node:24-bookworm AS build
-LABEL maintainer="acsdesk@protonmail.com"
 
 # packages needed only to build genieacs
 RUN apt-get update \
- && apt-get install -y git python3 make g++ \
+ && apt-get install -y --no-install-recommends git python3 make g++ \
  && rm -rf /var/lib/apt/lists/*
 
 # Install GenieACS
@@ -20,21 +18,20 @@ ARG GENIEACS_VERSION=v1.2.16
 RUN git clone --depth 1 --single-branch \
       --branch "${GENIEACS_VERSION}" \
       https://github.com/genieacs/genieacs.git
-#RUN npm install -g --unsafe-perm genieacs@1.2.13
 
 WORKDIR /opt/genieacs
-RUN npm ci --unsafe-perm 
-#RUN npm i -D tslib
-RUN npm run build
+RUN npm ci \
+ && npm run build \
+ && npm prune --omit=dev \
+ && rm -rf .git
 
 ###########################################
 # ----- helper stage: service files ------#
 ###########################################
-
 FROM debian:bookworm-slim AS services
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends git ca-certificates && \
-    rm -rf /var/lib/apt/lists/*
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /tmp
 RUN git clone --depth 1 --single-branch --branch 1.2.16 \
       https://github.com/GeiserX/genieacs-services.git
@@ -44,9 +41,16 @@ RUN git clone --depth 1 --single-branch --branch 1.2.16 \
 ##################################
 FROM debian:bookworm-slim
 
+LABEL org.opencontainers.image.title="genieacs" \
+      org.opencontainers.image.description="GenieACS (TR-069 ACS) Docker image with multi-arch support" \
+      org.opencontainers.image.source="https://github.com/GeiserX/genieacs-container" \
+      org.opencontainers.image.documentation="https://geiserx.github.io/genieacs-container/" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later" \
+      org.opencontainers.image.authors="Sergio Fernandez <acsdesk@protonmail.com>"
+
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      supervisor ca-certificates iputils-ping logrotate git wget cron gosu \
+      supervisor ca-certificates iputils-ping logrotate wget cron gosu \
  && rm -rf /var/lib/apt/lists/*
 
 # The CA bundle must postdate the eMudhra distrust (20250419~deb12u2); its own line,
@@ -56,8 +60,10 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends --only-upgrade ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
  && v="$(dpkg-query -W -f='${Version}' ca-certificates)" \
- && dpkg --compare-versions "$v" ge 20250419~deb12u2 \
- || { echo "ca-certificates ${v:-missing} predates the eMudhra distrust" >&2; exit 1; }
+ && if ! dpkg --compare-versions "$v" ge 20250419~deb12u2; then \
+      echo "ca-certificates ${v:-missing} predates the eMudhra distrust" >&2; \
+      exit 1; \
+    fi
 ENV NODE_OPTIONS=--use-openssl-ca
 
 # Copy Node runtime and GenieACS artefacts from the build stage
@@ -69,10 +75,8 @@ COPY --from=services /tmp/genieacs-services/supervisord.conf \
      /etc/supervisor/conf.d/genieacs.conf
 COPY --from=services /tmp/genieacs-services/run_with_env.sh \
      /usr/local/bin/run_with_env.sh
-RUN chmod +x /usr/local/bin/run_with_env.sh
-
-# remove unnecessary dpkg and apt-compat scripts from cron.daily
-RUN rm -rf /etc/cron.daily/dpkg && rm -rf /etc/cron.daily/apt-compat
+RUN chmod +x /usr/local/bin/run_with_env.sh \
+ && rm -rf /etc/cron.daily/dpkg /etc/cron.daily/apt-compat
 
 # logrotate rule
 COPY config/genieacs.logrotate /etc/logrotate.d/genieacs
@@ -90,4 +94,8 @@ ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 WORKDIR /opt/genieacs
 
 EXPOSE 7547 7557 7567 3000
-CMD ["/usr/bin/supervisord","-c","/etc/supervisor/conf.d/genieacs.conf"]
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD ["wget", "--spider", "--quiet", "http://127.0.0.1:3000/"]
+
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/genieacs.conf"]

@@ -21,8 +21,24 @@ env:
   DOCKER_IMAGE: drumsergio/genieacs
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: ShellCheck
+        run: shellcheck entrypoint.sh .github/scripts/chart-guard.sh .github/scripts/chart-install.sh
+      - name: Hadolint
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: Dockerfile
+          config: .hadolint.yaml
+
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     # NOTE: We intentionally do NOT use `services:` here. On the shared
     # self-hosted runner host, the Actions runner auto-creates a bridge
     # network for service containers, drawing a subnet from Docker's default
@@ -110,6 +126,34 @@ jobs:
             --eval 'db.presets.countDocuments({_id: "ci-probe"})')
           echo "Documents in genieacs.presets: $in_db"
           [ "$in_db" = 1 ] || { echo "The preset is not in MongoDB"; exit 1; }
+      - name: Verify CWMP, FS, and logrotate config
+        run: |
+          cwmp_code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' http://localhost:7547/)
+          echo "CWMP GET / answered $cwmp_code"
+          [ "$cwmp_code" = 405 ] || { echo "Expected CWMP 405 Method Not Allowed, got $cwmp_code"; exit 1; }
+          fs_code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' http://localhost:7567/)
+          echo "FS GET / answered $fs_code"
+          [ "$fs_code" != 000 ] || { echo "FS port 7567 did not respond"; exit 1; }
+          docker exec genieacs logrotate -d /etc/logrotate.d/genieacs >/dev/null
+          echo "logrotate config validated"
+      - name: Verify non-root startup (uid 999)
+        run: |
+          docker rm -f genieacs
+          docker run -d --name genieacs --user 999:999 --network host \
+            -e GENIEACS_MONGODB_CONNECTION_URL=mongodb://localhost:27017/genieacs \
+            genieacs:test
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3000 > /dev/null 2>&1; then
+              echo "Non-root GenieACS UI is responding on port 3000"
+              break
+            fi
+            if [ "$i" -eq 60 ]; then
+              echo "Non-root GenieACS failed to start within 120s"
+              docker logs genieacs
+              exit 1
+            fi
+            sleep 2
+          done
       - name: Cleanup
         if: always()
         run: |
@@ -118,7 +162,7 @@ jobs:
           docker network prune -f 2>/dev/null || true
 
   release:
-    needs: test
+    needs: [lint, test]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
