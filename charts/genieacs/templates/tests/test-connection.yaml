@@ -9,9 +9,20 @@ metadata:
     "helm.sh/hook-weight": "-5"
     "helm.sh/hook-delete-policy": hook-succeeded
 spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
   containers:
     - name: wget
       image: busybox:1.37.0
       command: ['wget']
       args: ['--spider', '--quiet', 'http://{{ include "genieacs.fullname" . }}-http:{{ .Values.service_http.port_http }}']
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
   restartPolicy: Never

@@ -5,7 +5,7 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
-    image: drumsergio/genieacs:1.2.16.6
+    image: drumsergio/genieacs:1.2.16.10
     restart: unless-stopped
     container_name: genieacs
     environment:
@@ -32,7 +32,7 @@ services:
     networks:
       - genieacs_network
     healthcheck:
-      test: ["CMD", "wget", "--spider", "--quiet", "http://localhost:3000"]
+      test: ["CMD", "wget", "--spider", "--quiet", "http://127.0.0.1:3000/"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -103,10 +103,9 @@ services:
       - mcp
 
 volumes:
-    data_db:
-    data_configdb:
-    ext_volume:
+  data_db:
+  data_configdb:
+  ext_volume:
 
 networks:
-    genieacs_network:
- 
+  genieacs_network:

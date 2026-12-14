@@ -2,6 +2,37 @@
 
 All notable changes to this project will be documented in this file.
 
+## Helm Chart [0.7.0] - 2026-12-14
+
+### Added
+- **Optional `NetworkPolicy`** (`networkPolicy.enabled: false` by default) allowing ingress on the four GenieACS ports and egress to DNS and MongoDB, with custom rule overrides
+- **Optional `startupProbe`** (`startupProbe.enabled: false` by default) to protect slow starts from liveness kills
+- **Production deployment knobs**: `imagePullSecrets`, `podAnnotations`, `podLabels`, and `terminationGracePeriodSeconds` (default `30`)
+- **`serviceAccount.automountServiceAccountToken: false`** by default (GenieACS does not call the Kubernetes API)
+
+### Changed
+- **GenieACS image `1.2.16.10`**: `image.tag`, `appVersion`, and `docker-compose.yml` updated to `1.2.16.10`
+- **Hardened `helm test` pod**: runs as non-root (`uid 65534`), read-only root filesystem, all capabilities dropped, and `automountServiceAccountToken: false`
+
+### Fixed
+- **PodDisruptionBudget mutual exclusion**: setting `podDisruptionBudget.maxUnavailable` no longer renders `minAvailable` alongside it
+- **`externalMongodb.url` quoting**: values containing quotes or backslashes are now YAML-quoted
+- **Ingress annotations**: omit empty `annotations: {}` when `ingress.annotations` is unset
+
+## [1.2.16.10] - 2026-12-14
+
+### Added
+- **Non-root container startup**: `entrypoint.sh` now detects when the container starts as a non-root user (such as `--user 999:999` or Kubernetes `runAsNonRoot: true`), skips cron/logrotate with a log notice, and runs `supervisord` directly
+- **Built-in Docker `HEALTHCHECK`** against `http://127.0.0.1:3000/`
+- **CI lint guards**: added ShellCheck (`entrypoint.sh`, `.github/scripts/*.sh`) and Hadolint (`Dockerfile` with `.hadolint.yaml`) to `ci.yml`, plus smoke checks for CWMP (`405`), FS, `logrotate -d`, and non-root startup
+
+### Changed
+- **Smaller runtime image**: pruned npm devDependencies and `.git` from `/opt/genieacs`, removed `git` from the final image, replaced deprecated `LABEL maintainer` with OCI labels, and consolidated layers
+
+### Fixed
+- **Logrotate with open file descriptors**: added `copytruncate` and `notifempty` to `config/genieacs.logrotate` so rotated logs actually reclaim disk space
+- **`.gitignore` encoding**: repaired UTF-16 null bytes on `genieacs-*.tgz`, normalized line endings to LF, and added `site/`
+
 ## Helm Chart [0.6.0] - 2026-10-08
 
 ### Changed

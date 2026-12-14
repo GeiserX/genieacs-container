@@ -69,6 +69,22 @@ expect_pass extraEnvVars   "name: jwt-from-elsewhere" \
   --set 'extraEnvVars[0].valueFrom.secretKeyRef.key=jwt'
 expect_pass external-mongo "secretKeyRef" --set uiJwtSecret.existingSecret=genieacs-ui-jwt \
   --set mongodb.enabled=false --set externalMongodb.existingSecret=genieacs-mongodb
+expect_pass production-knobs "kind: NetworkPolicy" \
+  --set uiJwtSecret.existingSecret=genieacs-ui-jwt \
+  --set networkPolicy.enabled=true \
+  --set startupProbe.enabled=true \
+  --set podDisruptionBudget.enabled=true \
+  --set podDisruptionBudget.maxUnavailable=1 \
+  --set ingress.enabled=true \
+  --set 'imagePullSecrets[0].name=regcred' \
+  --set-string 'podAnnotations.prometheus\.io/scrape=true'
+
+if grep -q "minAvailable:" "$OUT/production-knobs.yaml"; then
+  echo "FAIL  production-knobs: PDB rendered both maxUnavailable and minAvailable"
+  fails=$((fails + 1))
+else
+  echo "ok    production-knobs: PDB renders maxUnavailable alone when set"
+fi
 
 if ! grep -q "secretKeyRef" "$OUT/existingSecret.yaml" || grep -q "$SECRET" "$OUT/existingSecret.yaml"; then
   echo "FAIL  existingSecret: the value must come from the Secret, not the manifest"

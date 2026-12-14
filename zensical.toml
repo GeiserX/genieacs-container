@@ -16,6 +16,8 @@ design/
 research/
 notes/
 requirements-docs.txt
+tidy-report.md
+user-journeys.md
 """
 nav = [
   { Home = "index.md" },
