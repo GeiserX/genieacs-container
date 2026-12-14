@@ -1,6 +1,6 @@
 # GenieACS Deployment Examples
 
-This directory contains example deployment configurations for GenieACS using the current Helm chart (v0.6.x).
+This directory contains example deployment configurations for GenieACS using the current Helm chart (v0.7.x).
 
 ## Helmfile Example
 

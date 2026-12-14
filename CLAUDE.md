@@ -75,8 +75,9 @@ The CI auto-increments the 4th digit and handles tagging. Only the Dockerfile li
 - **Manual dispatch** — optional `version_override` input to set an exact version
 
 **Jobs:**
-1. **`test`**: Builds the Docker image, starts it with a MongoDB service container, verifies the UI responds on port 3000. This is a **required status check** on the branch ruleset.
-2. **`release`**: Auto-increments the 4th version digit, builds multi-arch (amd64/arm64), pushes to Docker Hub, creates a git tag + GitHub Release with auto-generated notes.
+1. **`lint`**: Runs `shellcheck` on `entrypoint.sh` and `.github/scripts/*.sh`, and Hadolint on `Dockerfile` (with `.hadolint.yaml`).
+2. **`test`**: Builds the Docker image, starts it with MongoDB (`mongo:9.0.4`), verifies UI (3000), NBI write/read + MongoDB persistence (7557), CWMP (7547 answers `405`), FS (7567), `logrotate -d`, and non-root (`--user 999:999`) startup. This is a **required status check** on the branch ruleset.
+3. **`release`**: Auto-increments the 4th version digit, builds multi-arch (amd64/arm64), pushes to Docker Hub, creates a git tag + GitHub Release with auto-generated notes.
 
 **Auto-increment logic:**
 1. Reads `GENIEACS_VERSION` from the Dockerfile (e.g., `v1.2.13` -> `1.2.13`)
@@ -167,7 +168,7 @@ Runs **weekly** (Monday 8 AM UTC) and on manual dispatch. Compares the `GENIEACS
 
 ### Privilege Model
 
-The container starts as root to launch the cron daemon (required for logrotate), then immediately drops to the `genieacs` user (UID 999) via `gosu`. Supervisord runs as `genieacs` and manages the 4 GenieACS processes.
+By default, the container starts as root to launch the cron daemon (required for logrotate), then immediately drops to the `genieacs` user (UID 999) via `gosu`. Supervisord runs as `genieacs` and manages the 4 GenieACS processes. When started already as non-root (for example `--user 999:999` or Kubernetes `runAsNonRoot: true`, `runAsUser: 999`), `entrypoint.sh` logs a notice, skips cron/logrotate, and execs `supervisord` directly.
 
 ### Four GenieACS Services
 
@@ -199,7 +200,7 @@ The chart includes Bitnami MongoDB as an optional subchart (`mongodb.enabled: tr
 | `GENIEACS_DEBUG_FILE` | — | Path for debug log (YAML format) |
 | `GENIEACS_EXT_DIR` | `/opt/genieacs/ext` | Extensions directory |
 
-All `GENIEACS_*` env vars are passed through to the services via `run_with_env.sh`. See [GenieACS wiki](https://github.com/genieacs/genieacs/wiki) for the full list.
+All `GENIEACS_*` env vars are passed directly through the container environment to `/opt/genieacs/dist/bin/genieacs-*` under supervisord. See [GenieACS wiki](https://github.com/genieacs/genieacs/wiki) for the full list.
 
 ### Volumes
 

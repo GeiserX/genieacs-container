@@ -1,5 +1,16 @@
 # Agent Instructions
 
+For architecture, versioning, CI/CD, and coding conventions, read [CLAUDE.md](CLAUDE.md) first.
+
+## Build, Lint, and Test Commands
+
+- Shell scripts: `shellcheck entrypoint.sh .github/scripts/chart-guard.sh .github/scripts/chart-install.sh`
+- Dockerfile: `hadolint --config .hadolint.yaml Dockerfile`
+- Container build: `docker build -t genieacs:dev .`
+- Helm chart lint: `helm dependency build charts/genieacs && helm lint --strict charts/genieacs --set env.GENIEACS_UI_JWT_SECRET="$(openssl rand -hex 32)"`
+- Helm chart guard: `.github/scripts/chart-guard.sh`
+- Docs build and check: `python -m zensical build --clean --strict && python -I .github/scripts/site-check.py site`
+
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 
 > **Architecture in one line:** Issues live in a local Dolt database

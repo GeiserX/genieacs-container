@@ -1,9 +1,16 @@
 image:
   repository: drumsergio/genieacs
   pullPolicy: IfNotPresent
-  tag: "1.2.16.6"
+  tag: "1.2.16.10"
+
+imagePullSecrets: []
 
 replicaCount: 1
+
+podAnnotations: {}
+podLabels: {}
+
+terminationGracePeriodSeconds: 30
 
 service_http:
   type: ClusterIP
@@ -143,6 +150,8 @@ serviceAccount:
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
   name: ""
+  # GenieACS does not call the Kubernetes API, so token auto-mounting is disabled
+  automountServiceAccountToken: false
 
 podSecurityContext:
   fsGroup: 999
@@ -158,9 +167,21 @@ securityContext:
       - SETUID
       - SETGID
   readOnlyRootFilesystem: false
-  # Note: Container starts as root for cron, then drops to genieacs via gosu
+  # Default: starts as root to launch cron for logrotate, then drops to uid 999
+  # via gosu. For PodSecurity restricted clusters, set runAsNonRoot: true,
+  # runAsUser: 999, and remove capabilities.add (cron/logrotate is skipped).
   runAsNonRoot: false
   runAsUser: 0
+
+startupProbe:
+  enabled: false
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 30
 
 livenessProbe:
   enabled: true
@@ -186,6 +207,12 @@ podDisruptionBudget:
   enabled: false
   minAvailable: 1
   # maxUnavailable: 1
+
+networkPolicy:
+  enabled: false
+  # Custom ingress/egress rules override the chart defaults when non-empty.
+  ingress: []
+  egress: []
 
 nodeSelector: {}
 

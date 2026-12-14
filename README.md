@@ -20,12 +20,12 @@
 ## Features
 
 - One command gives you a working ACS: the CWMP, NBI, file server and web UI services in one image, MongoDB beside it.
-- Current upstream GenieACS (1.2.16), built from source for amd64 and arm64; the tag is the upstream version plus a build number, `1.2.16.6`.
+- Current upstream GenieACS (1.2.16), built from source for amd64 and arm64; the tag is the upstream version plus a build number, `1.2.16.10`.
 - A simulated CPE one profile away (`--profile testing`), so you can try the console before any hardware informs.
 - A Helm chart on Artifact Hub: a bundled MongoDB for evaluation, or your own MongoDB through a Kubernetes Secret for production.
-- Ingress or Gateway API HTTPRoute for the console, liveness and readiness probes, an optional PodDisruptionBudget.
+- Ingress or Gateway API HTTPRoute for the console, startup/liveness/readiness probes, an optional PodDisruptionBudget, and an optional NetworkPolicy.
 - Logs rotated for you: each service writes its own file under `/var/log/genieacs`, kept 30 days, compressed.
-- The GenieACS processes run as an unprivileged user; root is used only to start cron.
+- The GenieACS processes run as an unprivileged user (`uid 999`); root is used only to start cron, or you can start the container directly as `uid 999` (`runAsNonRoot: true`) to skip cron.
 - An MCP server (`--profile mcp`) that lets an AI assistant work your devices through the NBI.
 
 ## Quick start
