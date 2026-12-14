@@ -5,6 +5,10 @@ on:
     - cron: '0 8 * * 1' # Weekly on Monday 8 AM UTC
   workflow_dispatch:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   check-upstream:
     runs-on: ubuntu-latest

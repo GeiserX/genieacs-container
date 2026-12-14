@@ -1,0 +1,5 @@
+# Hadolint configuration for genieacs-container.
+# DL3008 (pin versions in apt-get install) is ignored intentionally so each
+# multi-arch build pulls the latest Debian bookworm security patches.
+ignored:
+  - DL3008
