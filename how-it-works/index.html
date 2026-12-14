@@ -946,11 +946,13 @@
 <li><code>node:24-bookworm</code> clones the upstream GenieACS tag (<code>v1.2.16</code>), runs <code>npm ci</code> and <code>npm run build</code>.</li>
 <li>A helper stage clones <a href="https://github.com/GeiserX/genieacs-services">genieacs-services</a> at the same
    version for the supervisord configuration.</li>
-<li><code>debian:bookworm-slim</code> receives the Node runtime and the built GenieACS, plus supervisor, cron,
-   logrotate, gosu, wget and ping. It creates the <code>genieacs</code> user (uid 999) and the directories
-   <code>/opt/genieacs/ext</code> and <code>/var/log/genieacs</code>.</li>
+<li><code>debian:bookworm-slim</code> receives the Node runtime and the built GenieACS (with devDependencies and <code>.git</code> removed), plus supervisor, cron,
+   logrotate, gosu, wget and ping. It creates the <code>genieacs</code> user (uid 999), the directories
+   <code>/opt/genieacs/ext</code> and <code>/var/log/genieacs</code>, and a built-in <code>HEALTHCHECK</code> against port 3000.</li>
 </ol>
-<p>At start, <code>entrypoint.sh</code> starts cron as root, then <code>exec gosu genieacs supervisord</code>. supervisord runs
+<p>At start, <code>entrypoint.sh</code> checks the current user id. When started as root (the default), it starts cron
+and runs <code>exec gosu genieacs supervisord</code>. When started already as non-root (for example uid 999 under
+Kubernetes <code>runAsNonRoot: true</code>), it skips cron and runs <code>exec supervisord</code> directly. supervisord runs
 the four services straight from <code>/opt/genieacs/dist/bin/</code>; the <code>GENIEACS_*</code> variables reach them from the
 container's environment:</p>
 <table>
@@ -986,8 +988,8 @@ container's environment:</p>
 </table>
 <p>All four talk to MongoDB through <code>GENIEACS_MONGODB_CONNECTION_URL</code>. Nothing else is stateful: the
 extension scripts directory and the logs are the only paths worth a volume.</p>
-<p>cron runs logrotate once a day over <code>/var/log/genieacs/*.log</code> and <code>*.yaml</code>: 30 rotations kept, compressed
-from the second day, dated file names.</p>
+<p>cron runs logrotate once a day over <code>/var/log/genieacs/*.log</code> and <code>*.yaml</code> using <code>copytruncate</code> and
+<code>notifempty</code>: 30 rotations kept, compressed from the second day, dated file names.</p>
 <h2 id="docker-compose">Docker Compose<a class="headerlink" href="#docker-compose" title="Permanent link">&para;</a></h2>
 <p><code>docker-compose.yml</code> defines four services on one private network:</p>
 <ul>
@@ -1000,16 +1002,17 @@ from the second day, dated file names.</p>
   login.</li>
 </ul>
 <h2 id="the-helm-chart">The Helm chart<a class="headerlink" href="#the-helm-chart" title="Permanent link">&para;</a></h2>
-<p><code>charts/genieacs</code> (0.5.2) creates:</p>
+<p><code>charts/genieacs</code> (0.7.0) creates:</p>
 <ul>
 <li>one Deployment (<code>replicaCount: 1</code>) running the image with the <code>env</code> block as environment, resource
-  requests of 500m CPU and 2Gi memory, a 4Gi memory limit, liveness and readiness probes on port 3000;</li>
+  requests of 500m CPU and 2Gi memory, a 4Gi memory limit, liveness and readiness probes on port 3000,
+  an optional startup probe, <code>terminationGracePeriodSeconds: 30</code>, and <code>automountServiceAccountToken: false</code>;</li>
 <li>four Services, one per port: <code>&lt;release&gt;-http</code> (3000), <code>&lt;release&gt;-cwmp</code> (7547), <code>&lt;release&gt;-nbi</code> (7557),
   <code>&lt;release&gt;-fs</code> (7567), all <code>ClusterIP</code> by default;</li>
 <li>a PersistentVolumeClaim (5Gi, <code>ReadWriteOnce</code>) mounted at <code>/opt/genieacs/ext</code>;</li>
 <li>a ServiceAccount;</li>
 <li>an Ingress or a Gateway API HTTPRoute for the console when enabled, a PodDisruptionBudget when enabled,
-  and a <code>helm test</code> Pod that connects to the console.</li>
+  a NetworkPolicy when enabled, and a hardened <code>helm test</code> Pod that connects to the console.</li>
 </ul>
 <p>MongoDB comes from the Bitnami subchart (<code>mongodb.enabled: true</code>, pinned by image digest) or from your
 own instance: <code>externalMongodb.url</code>, or <code>externalMongodb.existingSecret</code> with the connection string in

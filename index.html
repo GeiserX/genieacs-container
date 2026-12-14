@@ -1067,7 +1067,7 @@
 </ul>
 </div>
 <h2 id="what-it-looks-like">What it looks like<a class="headerlink" href="#what-it-looks-like" title="Permanent link">&para;</a></h2>
-<p>The console is upstream GenieACS 1.2.16, served by image <code>1.2.16.6</code>. The devices in these screenshots are the <a href="first-device/#the-simulator">bundled simulator</a> (<code>--profile testing</code>), so you can see the same thing without hardware.</p>
+<p>The console is upstream GenieACS 1.2.16, served by image <code>1.2.16.10</code>. The devices in these screenshots are the <a href="first-device/#the-simulator">bundled simulator</a> (<code>--profile testing</code>), so you can see the same thing without hardware.</p>
 <p><img alt="The GenieACS Devices list: six simulated CPEs with serial number, product class, software version, IP, SSID, last inform and tags, and the filter bar above them" src="images/screenshots/devices.png" /></p>
 <div class="gc-shot-gallery">
 <figure>
@@ -1090,9 +1090,9 @@
 <h2 id="what-is-in-the-image">What is in the image<a class="headerlink" href="#what-is-in-the-image" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The four GenieACS services in one container, under supervisord: <code>genieacs-cwmp</code> on 7547 (the ACS URL devices inform to), <code>genieacs-nbi</code> on 7557 (the REST API), <code>genieacs-fs</code> on 7567 (the file server) and <code>genieacs-ui</code> on 3000 (the console).</li>
-<li>GenieACS built from the upstream <code>v1.2.16</code> tag on Node 24, on Debian bookworm-slim. The image tag is the upstream version plus a build number: <code>1.2.16.6</code>.</li>
+<li>GenieACS built from the upstream <code>v1.2.16</code> tag on Node 24, on Debian bookworm-slim. The image tag is the upstream version plus a build number: <code>1.2.16.10</code>.</li>
 <li>Logs rotated for you: each service writes its own file under <code>/var/log/genieacs</code>, and cron runs logrotate daily, 30 days kept, compressed.</li>
-<li>The GenieACS processes run as the unprivileged <code>genieacs</code> user (uid 999). Root is used once, to start cron, then dropped with <code>gosu</code>.</li>
+<li>The GenieACS processes run as the unprivileged <code>genieacs</code> user (uid 999). Root is used once, to start cron, then dropped with <code>gosu</code>. You can also start the container directly as uid 999 (<code>runAsNonRoot: true</code>), which skips cron.</li>
 <li>MongoDB is not in the image. Compose starts <code>mongo:9.0.4</code> beside it; the chart bundles a MongoDB subchart for evaluation or takes your own.</li>
 </ul>
 <h2 id="how-it-runs">How it runs<a class="headerlink" href="#how-it-runs" title="Permanent link">&para;</a></h2>

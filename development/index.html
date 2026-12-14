@@ -904,12 +904,11 @@
 add <code>--push</code> with a tag in your own registry.</p>
 <p>Releases are not built by hand. When <code>Dockerfile</code>, <code>entrypoint.sh</code> or <code>config/</code> change on <code>main</code>, the
 <code>CI, Release &amp; Docker Publish</code> workflow builds amd64 and arm64, pushes <code>drumsergio/genieacs:&lt;version&gt;</code>
-(the upstream version plus a build number, for example <code>1.2.16.6</code>) and creates the GitHub release. A
+(the upstream version plus a build number, for example <code>1.2.16.10</code>) and creates the GitHub release. A
 manual run (<code>workflow_dispatch</code>) can set <code>version_override</code>, which replaces that version.</p>
 <h2 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h2>
-<p>Pull requests are welcome. Fork, branch, change, open a PR against <code>main</code>; CI builds and smoke-tests the
-image on every PR; a chart change is released when it lands on <code>main</code>. Bugs go to the
-<a href="https://github.com/GeiserX/genieacs-container/issues">issue tracker</a>; security problems follow the
+<p>Pull requests are welcome. Fork the repo, create a branch, make your change, and open a PR against <code>main</code>. CI runs ShellCheck, Hadolint, a container smoke test (default and non-root modes), Helm chart validation, and a strict docs build on every PR. A chart change releases when it lands on <code>main</code>. Report bugs on the
+<a href="https://github.com/GeiserX/genieacs-container/issues">issue tracker</a>. Security problems follow the
 <a href="https://github.com/GeiserX/genieacs-container/blob/main/SECURITY.md">security policy</a>.</p>
 
 

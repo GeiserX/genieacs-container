@@ -6,9 +6,9 @@
 
 1. `node:24-bookworm` clones the upstream GenieACS tag (`v1.2.16`), runs `npm ci` and `npm run build`.
 2. A helper stage clones [genieacs-services](<https://github.com/GeiserX/genieacs-services>) at the same version for the supervisord configuration.
-3. `debian:bookworm-slim` receives the Node runtime and the built GenieACS, plus supervisor, cron, logrotate, gosu, wget and ping. It creates the `genieacs` user (uid 999) and the directories `/opt/genieacs/ext` and `/var/log/genieacs`.
+3. `debian:bookworm-slim` receives the Node runtime and the built GenieACS (with devDependencies and `.git` removed), plus supervisor, cron, logrotate, gosu, wget and ping. It creates the `genieacs` user (uid 999), the directories `/opt/genieacs/ext` and `/var/log/genieacs`, and a built-in `HEALTHCHECK` against port 3000.
 
-At start, `entrypoint.sh` starts cron as root, then `exec gosu genieacs supervisord`. supervisord runs the four services straight from `/opt/genieacs/dist/bin/`; the `GENIEACS_*` variables reach them from the container's environment:
+At start, `entrypoint.sh` checks the current user id. When started as root (the default), it starts cron and runs `exec gosu genieacs supervisord`. When started already as non-root (for example uid 999 under Kubernetes `runAsNonRoot: true`), it skips cron and runs `exec supervisord` directly. supervisord runs the four services straight from `/opt/genieacs/dist/bin/`; the `GENIEACS_*` variables reach them from the container's environment:
 
 | Service | Port | Role |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ At start, `entrypoint.sh` starts cron as root, then `exec gosu genieacs supervis
 
 All four talk to MongoDB through `GENIEACS_MONGODB_CONNECTION_URL`. Nothing else is stateful: the extension scripts directory and the logs are the only paths worth a volume.
 
-cron runs logrotate once a day over `/var/log/genieacs/*.log` and `*.yaml`: 30 rotations kept, compressed from the second day, dated file names.
+cron runs logrotate once a day over `/var/log/genieacs/*.log` and `*.yaml` using `copytruncate` and `notifempty`: 30 rotations kept, compressed from the second day, dated file names.
 
 ## Docker Compose
 
@@ -32,13 +32,13 @@ cron runs logrotate once a day over `/var/log/genieacs/*.log` and `*.yaml`: 30 r
 
 ## The Helm chart
 
-`charts/genieacs` (0.5.2) creates:
+`charts/genieacs` (0.7.0) creates:
 
-- one Deployment (`replicaCount: 1`) running the image with the `env` block as environment, resource requests of 500m CPU and 2Gi memory, a 4Gi memory limit, liveness and readiness probes on port 3000;
+- one Deployment (`replicaCount: 1`) running the image with the `env` block as environment, resource requests of 500m CPU and 2Gi memory, a 4Gi memory limit, liveness and readiness probes on port 3000, an optional startup probe, `terminationGracePeriodSeconds: 30`, and `automountServiceAccountToken: false`;
 - four Services, one per port: `<release>-http` (3000), `<release>-cwmp` (7547), `<release>-nbi` (7557), `<release>-fs` (7567), all `ClusterIP` by default;
 - a PersistentVolumeClaim (5Gi, `ReadWriteOnce`) mounted at `/opt/genieacs/ext`;
 - a ServiceAccount;
-- an Ingress or a Gateway API HTTPRoute for the console when enabled, a PodDisruptionBudget when enabled, and a `helm test` Pod that connects to the console.
+- an Ingress or a Gateway API HTTPRoute for the console when enabled, a PodDisruptionBudget when enabled, a NetworkPolicy when enabled, and a hardened `helm test` Pod that connects to the console.
 
 MongoDB comes from the Bitnami subchart (`mongodb.enabled: true`, pinned by image digest) or from your own instance: `externalMongodb.url`, or `externalMongodb.existingSecret` with the connection string in a Secret, which the pod reads at start through `valueFrom`. With the subchart and `mongodb.auth.enabled`, the chart builds the authenticated URI itself.
 

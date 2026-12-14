@@ -34,7 +34,7 @@ The values people change; every key is in [values.yaml](<https://github.com/Geis
 ```
 image:
   repository: drumsergio/genieacs
-  tag: "1.2.16.6"
+  tag: "1.2.16.10"
 
 replicaCount: 1
 
@@ -113,7 +113,8 @@ Unknown keys and wrong types fail at `helm install`; the schema is `charts/genie
 ## Security
 
 - The container starts as root so it can run cron, then `gosu` drops the GenieACS processes to the unprivileged `genieacs` user, uid 999.
-- In the Helm chart the pod runs as root (`runAsUser: 0`) for the same reason, with every capability dropped except `SETUID` and `SETGID`.
+- You can also run strictly non-root (`--user 999:999` in Docker, or `runAsNonRoot: true` and `runAsUser: 999` with `capabilities.drop: [ALL]` in the Helm chart). In that mode, `entrypoint.sh` skips cron and logrotate and runs `supervisord` directly as uid 999.
+- In the Helm chart, `serviceAccount.automountServiceAccountToken` is `false` by default because GenieACS does not call the Kubernetes API. Set `networkPolicy.enabled: true` to restrict pod ingress to the four GenieACS ports and egress to DNS and MongoDB.
 - `GENIEACS_UI_JWT_SECRET` signs the UI login tokens and has no default. The chart refuses to install or upgrade without it, and refuses an empty value or a placeholder such as `changeme`. Keep it in a Secret and point `uiJwtSecret.existingSecret` at it, so it never sits in a values file:
 
 ```

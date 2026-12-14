@@ -68,7 +68,7 @@ docker run -d \
   -p 3000:3000 \
   -e GENIEACS_MONGODB_CONNECTION_URL=mongodb://your-mongo-host/genieacs \
   -e GENIEACS_UI_JWT_SECRET="$(openssl rand -hex 32)" \
-  drumsergio/genieacs:1.2.16.6
+  drumsergio/genieacs:1.2.16.10
 ```
 
 ## Kubernetes with Helm
