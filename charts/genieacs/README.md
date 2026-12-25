@@ -120,7 +120,8 @@ Every key in `values.yaml`, with its default. The Service and pod names in this 
 
 A port value sets the Service port and the port the pod is expected to listen on. GenieACS itself follows
 `GENIEACS_UI_PORT`, `GENIEACS_CWMP_PORT`, `GENIEACS_NBI_PORT` and `GENIEACS_FS_PORT`, so if you change a port
-value, set the matching variable under `env` to the same number.
+value, set the matching variable under `env` to the same number, as a string: `"3001"` in a values file, or
+`--set-string` on the command line.
 
 ### GenieACS settings
 

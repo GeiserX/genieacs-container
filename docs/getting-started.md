@@ -36,8 +36,14 @@ and change the password. Then [point a device at it](first-device.md).
 
 The `echo` line writes a random `GENIEACS_UI_JWT_SECRET`, which signs the UI login tokens, to `.env`.
 The compose file has no default for it: without one, `docker compose up` stops with
-`required variable GENIEACS_UI_JWT_SECRET is missing a value`. Before you expose it, turn on MongoDB
-authentication; the commented lines in the file show how.
+`required variable GENIEACS_UI_JWT_SECRET is missing a value`.
+
+!!! warning "Before you run it on a server that others can reach"
+    The compose file publishes port 7557, the NBI, on every network interface, and that API has no
+    authentication: anyone who reaches it can read and change every device. Docker's port rules also come
+    before most host firewalls, `ufw` included. Change `"7557:7557"` to `"127.0.0.1:7557:7557"` in
+    `docker-compose.yml`, or remove the line, then run `docker compose up -d` again. Turn on MongoDB
+    authentication too; the commented lines in the file show how.
 
 ```bash
 # View logs
@@ -104,7 +110,7 @@ With a MongoDB you already run:
 docker run -d \
   --name genieacs \
   -p 7547:7547 \
-  -p 7557:7557 \
+  -p 127.0.0.1:7557:7557 \
   -p 7567:7567 \
   -p 3000:3000 \
   -e GENIEACS_MONGODB_CONNECTION_URL=mongodb://your-mongo-host/genieacs \
@@ -113,6 +119,8 @@ docker run -d \
   -v genieacs_ext:/opt/genieacs/ext \
   drumsergio/genieacs:1.2.16.11
 ```
+
+Port 7557 is the NBI, which has no authentication, so this command opens it to the host itself only.
 
 `your-mongo-host` must resolve from inside the container, so `localhost` does not work there. This command
 makes a new JWT secret each time you run it, which logs everyone out; to recreate the container without
@@ -140,6 +148,12 @@ needs the `community.docker` collection (`ansible-galaxy collection install comm
         url: https://raw.githubusercontent.com/GeiserX/genieacs-container/main/docker-compose.yml
         dest: /opt/genieacs-compose/docker-compose.yml
         mode: "0640"
+
+    - name: Keep the NBI, which has no authentication, on the host itself
+      ansible.builtin.replace:
+        path: /opt/genieacs-compose/docker-compose.yml
+        regexp: '"7557:7557"'
+        replace: '"127.0.0.1:7557:7557"'
 
     - name: Write a random UI JWT secret, once
       ansible.builtin.copy:
@@ -277,7 +291,8 @@ helmfile -f examples/helmfile.yaml -i apply
 
 `examples/genieacs-secrets.yaml` holds the MongoDB root password. Left empty, the subchart generates one. If
 you set it, do not commit the real value in plain text: encrypt the file with
-[helm-secrets](https://github.com/jkroepke/helm-secrets).
+[helm-secrets](https://github.com/jkroepke/helm-secrets), and in `examples/helmfile.yaml` move it from
+`values:` to a `secrets:` list. Helmfile decrypts only the files under `secrets:`.
 
 ### Upgrade and uninstall
 
