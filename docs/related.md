@@ -1,3 +1,8 @@
+---
+title: "GenieACS tools: Ansible, MCP, Home Assistant, simulator"
+description: "Find projects that work with GenieACS: an Ansible collection, an MCP server for AI assistants, a Home Assistant integration and a CPE simulator."
+---
+
 # Related projects
 
 This image is part of a broader set of tools for working with GenieACS:

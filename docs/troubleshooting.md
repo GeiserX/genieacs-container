@@ -1,3 +1,8 @@
+---
+title: "Fix GenieACS in Docker: no console, device or MongoDB"
+description: "Find out why the GenieACS console does not open, why a router never appears under Devices, or why MongoDB stops at startup, and how to fix it."
+---
+
 # Troubleshooting
 
 ## The console does not open
@@ -42,7 +47,7 @@ docker compose exec genieacs /bin/bash
 
 Open an issue at https://github.com/GeiserX/genieacs-container/issues with:
 
-- the image tag, for example `drumsergio/genieacs:1.2.16.10`, and the chart version if you use Helm
+- the image tag, for example `drumsergio/genieacs:1.2.16.11`, and the chart version if you use Helm
 - how you run it: Compose, `docker run` or Helm, and on which architecture
 - the service logs: `docker compose exec genieacs tail -n 100 /var/log/genieacs/genieacs-cwmp.log` and the
   same for `nbi`, `fs` and `ui`, or `kubectl exec` into the pod for the same files

@@ -5,7 +5,7 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
-    image: drumsergio/genieacs:1.2.16.10
+    image: drumsergio/genieacs:1.2.16.11
     restart: unless-stopped
     container_name: genieacs
     environment:

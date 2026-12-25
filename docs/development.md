@@ -1,3 +1,8 @@
+---
+title: "Build the GenieACS Docker image from source"
+description: "Build the GenieACS image yourself with docker build or buildx for amd64 and arm64, see how releases are made, and send a pull request."
+---
+
 # Development
 
 ## Building the image
@@ -19,7 +24,7 @@ add `--push` with a tag in your own registry.
 
 Releases are not built by hand. When `Dockerfile`, `entrypoint.sh` or `config/` change on `main`, the
 `CI, Release & Docker Publish` workflow builds amd64 and arm64, pushes `drumsergio/genieacs:<version>`
-(the upstream version plus a build number, for example `1.2.16.10`) and creates the GitHub release. A
+(the upstream version plus a build number, for example `1.2.16.11`) and creates the GitHub release. A
 manual run (`workflow_dispatch`) can set `version_override`, which replaces that version.
 
 ## Contributing

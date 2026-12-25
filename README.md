@@ -20,7 +20,7 @@
 ## Features
 
 - One command gives you a working ACS: the CWMP, NBI, file server and web UI services in one image, MongoDB beside it.
-- Current upstream GenieACS (1.2.16), built from source for amd64 and arm64; the tag is the upstream version plus a build number, `1.2.16.10`.
+- Current upstream GenieACS (1.2.16), built from source for amd64 and arm64; the tag is the upstream version plus a build number, `1.2.16.11`.
 - A simulated CPE one profile away (`--profile testing`), so you can try the console before any hardware informs.
 - A Helm chart on Artifact Hub: a bundled MongoDB for evaluation, or your own MongoDB through a Kubernetes Secret for production.
 - Ingress or Gateway API HTTPRoute for the console, startup/liveness/readiness probes, an optional PodDisruptionBudget, and an optional NetworkPolicy.
@@ -48,7 +48,8 @@ Open http://localhost:3000 (on Kubernetes, `kubectl -n genieacs port-forward svc
 
 The documentation lives at **[geiserx.github.io/genieacs-container](https://geiserx.github.io/genieacs-container/)**, which is also the Helm chart repository URL.
 
-- [Getting started](https://geiserx.github.io/genieacs-container/getting-started/): Docker Compose, `docker run`, Helm with a bundled, external or Secret-sourced MongoDB, Helmfile
+- [Getting started](https://geiserx.github.io/genieacs-container/getting-started/): Docker Compose, `docker run`, Ansible, Helm with a bundled, external or Secret-sourced MongoDB, Helmfile
+- [Helm chart README](https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/README.md): every chart value with its default, upgrade and uninstall
 - [Your first device](https://geiserx.github.io/genieacs-container/first-device/): the ACS URL on a CPE, the simulator, what a device looks like once it informs
 - [Configuration](https://geiserx.github.io/genieacs-container/configuration/): ports, volumes, environment variables, chart values, security
 - [Usage](https://geiserx.github.io/genieacs-container/usage/): the four services, the simulator and MCP profiles, extension scripts, logs

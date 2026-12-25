@@ -39,6 +39,11 @@ Exit 1 on any of these, each printed as one ERROR line:
     site: the llmstxt plugin writes the copies, and only for pages its `sections` globs match.
   - a link that cannot be resolved to a file (a %00 in its path): an error, not a traceback;
   - an index.html that is not a content page (no md-content block, or a redirect stub);
+  - a page with no <title> or no meta description, or two pages with the same description or the same
+    <title>: a search result shows both. A page without its own `description:` gets the
+    site_description, which only the home page may use;
+  - a home page whose <title> starts with "Home" or "Inicio": it says nothing in a search
+    result. Set `title:` in the front matter; the nav name and the H1 can stay;
   - a site_url, or the canonical link standing in for it, that is not an absolute http(s) URL.
 And, from zensical.toml (Zensical drops what it does not know without a word; under MkDocs
 strict an unknown plugin aborted the build):
@@ -117,6 +122,7 @@ class Page(HTMLParser):
         self.canonical: str | None = None
         self.title: str | None = None  # the <head> title text, once one opens
         self.in_title = False
+        self.description = ""
         self.content = False  # carries the theme's md-content block: a page, not a copied asset
         self.swallowed: list[str] = []  # raw tags that hide the rest of the page
         self.tokens: list[str] = []
@@ -165,6 +171,8 @@ class Page(HTMLParser):
                 self.urls.append((tag, a[key], self.in_head))
         if "data-md-copy-url" in a:
             self.copies.append(a["data-md-copy-url"])
+        if tag == "meta" and self.in_head and a.get("name", "").lower() == "description":
+            self.description = " ".join(a.get("content", "").split())
         rel = a.get("rel", "").split()
         if tag == "link" and "canonical" in rel:
             self.canonical = a.get("href")
@@ -420,6 +428,24 @@ def main(site_dir: str, config_path: str) -> int:
     for page in pages:
         if page.resolve() not in nav_targets:
             errors.add(f"{page.relative_to(site)}: page is in no navigation entry (stray page)")
+    titles: dict[str, Path] = {}
+    descriptions: dict[str, Path] = {}
+    site_description = " ".join(str(cfg.get("site_description") or "").split())
+    for page in sorted(pages, key=lambda p: p != index):  # the home page first: a repeat names the other page
+        rel = page.relative_to(site)
+        doc = parse(page)
+        title = " ".join((doc.title or "").split())
+        if not title:
+            errors.add(f"{rel}: no <title>")
+        if not doc.description:
+            errors.add(f"{rel}: no meta description (set `description:` in the front matter)")
+        elif page != index and doc.description == site_description:
+            errors.add(f"{rel}: only the site_description, not its own (set `description:` in the front matter)")
+        for what, text, seen in (("title", title, titles), ("description", doc.description, descriptions)):
+            if text and seen.setdefault(text.casefold(), page) != page:
+                errors.add(f"{rel}: same {what} as {seen[text.casefold()].relative_to(site)} (set `{what}:` in the front matter)")
+        if page == index and re.match(r"(home|inicio)\b", title, re.IGNORECASE):
+            errors.add(f"{rel}: the home page's title is {title!r}: set a `title:` that says what the project does")
 
     if cfg:
         for name in plugins:
