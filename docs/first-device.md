@@ -1,3 +1,8 @@
+---
+title: "Connect a router to GenieACS: ACS URL and simulator"
+description: "Set the TR-069 ACS URL on a router or ONT so it shows up in GenieACS, or start the bundled CPE simulator to test without any hardware."
+---
+
 # Your first device
 
 GenieACS manages a device once the device informs to it. A CPE (a router, an ONT, a set-top box) does

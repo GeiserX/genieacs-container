@@ -1,10 +1,24 @@
+---
+title: "Install GenieACS with Docker Compose or Kubernetes (Helm)"
+description: "Install GenieACS and MongoDB step by step: Docker Compose, docker run with your own MongoDB, Ansible, or Helm and Helmfile on Kubernetes."
+---
+
 # Getting started
 
-Three ways to run it: Docker Compose (GenieACS plus MongoDB on one host), `docker run` against a MongoDB
-you already have, or the Helm chart on Kubernetes. The image is `drumsergio/genieacs` on Docker Hub, for
+Pick the way that fits your host: [Docker Compose](#docker-compose) (GenieACS plus MongoDB on one host),
+[`docker run`](#docker-run) against a MongoDB you already have, [Ansible](#ansible) to set up the Compose
+stack on a server, or the [Helm chart](#kubernetes-with-helm) on Kubernetes, also through
+[Helmfile](#helmfile). The image is `drumsergio/genieacs` on Docker Hub, for
 amd64 and arm64.
 
 ## Docker Compose
+
+You need Docker with the Compose plugin; `docker compose version` prints a version when it is there. On a
+Linux server without Docker, Docker's own script installs both:
+
+```bash
+curl -fsSL https://get.docker.com | sh
+```
 
 The repository's `docker-compose.yml` runs GenieACS and MongoDB together. Fetch it and start the stack:
 
@@ -40,6 +54,9 @@ Two optional services sit behind profiles:
 
 - `genieacs-sim`: a simulated CPE for testing, `docker compose --profile testing up -d`
 - `genieacs-mcp`: the MCP server, `docker compose --profile mcp up -d`
+
+If you write your own compose file, mount a volume on `/opt/genieacs/ext` only. A volume or bind mount on
+`/opt` or `/opt/genieacs` can hide the GenieACS program files in the image, and then no service starts.
 
 ### Upgrading from `mongo:8.0`
 
@@ -92,8 +109,53 @@ docker run -d \
   -p 3000:3000 \
   -e GENIEACS_MONGODB_CONNECTION_URL=mongodb://your-mongo-host/genieacs \
   -e GENIEACS_UI_JWT_SECRET="$(openssl rand -hex 32)" \
-  drumsergio/genieacs:1.2.16.10
+  -e GENIEACS_EXT_DIR=/opt/genieacs/ext \
+  -v genieacs_ext:/opt/genieacs/ext \
+  drumsergio/genieacs:1.2.16.11
 ```
+
+`your-mongo-host` must resolve from inside the container, so `localhost` does not work there. This command
+makes a new JWT secret each time you run it, which logs everyone out; to recreate the container without
+that, keep the value and pass the same one.
+
+## Ansible
+
+This playbook puts the same Compose stack on a server that already has Docker with the Compose plugin. It
+needs the `community.docker` collection (`ansible-galaxy collection install community.docker`). Save it as
+`genieacs.yml` and run `ansible-playbook -i <inventory> genieacs.yml`.
+
+```yaml
+- name: GenieACS and MongoDB with Docker Compose
+  hosts: genieacs
+  become: true
+  tasks:
+    - name: Create the project directory
+      ansible.builtin.file:
+        path: /opt/genieacs-compose
+        state: directory
+        mode: "0750"
+
+    - name: Fetch docker-compose.yml
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/GeiserX/genieacs-container/main/docker-compose.yml
+        dest: /opt/genieacs-compose/docker-compose.yml
+        mode: "0640"
+
+    - name: Write a random UI JWT secret, once
+      ansible.builtin.copy:
+        content: "GENIEACS_UI_JWT_SECRET={{ lookup('ansible.builtin.password', '/dev/null', length=64, chars=['ascii_letters', 'digits']) }}\n"
+        dest: /opt/genieacs-compose/.env
+        mode: "0600"
+        force: false
+      no_log: true
+
+    - name: Start the stack
+      community.docker.docker_compose_v2:
+        project_src: /opt/genieacs-compose
+```
+
+`force: false` keeps the secret of the first run. To manage presets, provisions and devices with Ansible
+once GenieACS runs, use the [genieacs-ansible](https://github.com/GeiserX/genieacs-ansible) collection.
 
 ## Kubernetes with Helm
 
@@ -137,7 +199,8 @@ chart's notes print the same command with local port 8080), then open http://loc
 wizard. Devices reach the ACS through the `genieacs-cwmp` Service; expose it with a LoadBalancer or a TCP
 route before a real CPE can inform.
 
-This deploys GenieACS with a MongoDB instance included by default (no auth). For production with MongoDB auth:
+This deploys GenieACS with a MongoDB instance included by default (no auth). To turn authentication on in
+that MongoDB, set it at the first install; it does not apply to a database that already has data:
 
 ```bash
 helm install genieacs genieacs/genieacs \
@@ -194,13 +257,49 @@ Secret (MongoDB Atlas Operator, MongoDB Controllers for Kubernetes
 
 ### Helmfile
 
-See the [examples directory](https://github.com/GeiserX/genieacs-container/tree/main/examples) for a complete Helmfile deployment example:
+The [examples directory](https://github.com/GeiserX/genieacs-container/tree/main/examples) has a complete
+Helmfile deployment: the chart with its bundled MongoDB and MongoDB authentication on. It reads the UI JWT
+secret from a Kubernetes Secret, so create that first:
 
 ```bash
-helmfile -f examples/helmfile.yaml apply
+git clone https://github.com/GeiserX/genieacs-container.git
+cd genieacs-container
+
+kubectl create namespace genieacs
+kubectl create secret generic genieacs-ui-jwt --namespace genieacs \
+  --from-literal=GENIEACS_UI_JWT_SECRET="$(openssl rand -hex 32)"
+
+helmfile -f examples/helmfile.yaml -i apply
 ```
+
+`-i` shows the changes and asks before it touches the cluster; leave it out in a pipeline. `apply` needs the
+[helm-diff](https://github.com/databus23/helm-diff) plugin, which `helmfile init` installs.
+
+`examples/genieacs-secrets.yaml` holds the MongoDB root password. Left empty, the subchart generates one. If
+you set it, do not commit the real value in plain text: encrypt the file with
+[helm-secrets](https://github.com/jkroepke/helm-secrets).
+
+### Upgrade and uninstall
+
+```bash
+helm repo update
+helm upgrade genieacs genieacs/genieacs --namespace genieacs --reset-then-reuse-values
+```
+
+`--reset-then-reuse-values` (Helm 3.14 or newer) takes the new chart's defaults, among them the new image
+tag, and keeps the values you set. `--reuse-values` keeps the old chart's defaults too, so the image does not
+move. With `--set` or `-f` and neither flag, Helm forgets the values you do not repeat.
+
+```bash
+helm uninstall genieacs --namespace genieacs
+```
+
+This also deletes the volume claims of the bundled MongoDB and of the extension scripts, so the devices,
+presets and files are gone with it. Back up first. An external MongoDB and the Secrets you created stay.
 
 ### Chart values
 
-The chart values that matter are on [Configuration](configuration.md#helm-chart-values); the full file is
+The chart values that matter are on [Configuration](configuration.md#helm-chart-values). The
+[chart README](https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/README.md) lists every
+value with its default; the file itself is
 [values.yaml](https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/values.yaml).

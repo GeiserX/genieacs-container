@@ -1,3 +1,8 @@
+---
+title: "Hosting, hardware and monitoring for a GenieACS server"
+description: "Compare VPS hosts, homelab hardware and uptime monitoring that suit a GenieACS and MongoDB server, with the discount codes that apply."
+---
+
 # Useful tools & discounts
 
 Tools and discounts that pair well with genieacs-container, from a server for the ACS and MongoDB to the homelab hardware and uptime monitoring around it.

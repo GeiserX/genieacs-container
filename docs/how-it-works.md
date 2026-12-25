@@ -1,4 +1,20 @@
+---
+title: "What runs inside the GenieACS Docker image and Helm chart"
+description: "See how the GenieACS image is built, how supervisord runs its four services, how TR-069 fits in, and which Kubernetes objects the chart creates."
+---
+
 # How it works
+
+## What GenieACS and TR-069 do
+
+GenieACS is an ACS, an Auto Configuration Server. It manages customer equipment (CPE) such as routers,
+modems, ONTs, set-top boxes and VoIP phones over TR-069, a protocol also called CWMP. The device opens the
+session: it informs to the ACS URL, and the ACS answers with what it wants read or changed. That works in
+both directions for as long as the device is in service, so you can reboot it, change one setting or update
+its firmware remotely.
+
+DHCP option 66 is simpler and does less: it only tells a device which server to fetch its configuration
+from. The device does not report back, and there is no live session to change a setting in.
 
 ## What is in the image
 
@@ -44,7 +60,7 @@ cron runs logrotate once a day over `/var/log/genieacs/*.log` and `*.yaml` using
 
 ## The Helm chart
 
-`charts/genieacs` (0.7.0) creates:
+`charts/genieacs` (0.7.1) creates:
 
 - one Deployment (`replicaCount: 1`) running the image with the `env` block as environment, resource
   requests of 500m CPU and 2Gi memory, a 4Gi memory limit, liveness and readiness probes on port 3000,

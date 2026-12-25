@@ -1,3 +1,8 @@
+---
+title: "Use GenieACS in Docker: services, files, extensions, logs"
+description: "Learn what the four GenieACS services do, upload firmware files, add extension scripts, start the simulator or MCP server, and read the logs."
+---
+
 # Usage
 
 One container runs the four GenieACS services under supervisord. Which port does what, and every
