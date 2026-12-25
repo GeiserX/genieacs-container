@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Helm Chart [0.7.1] - 2026-12-25
+
+### Added
+- **Chart README**: install, every value with its default, upgrade and uninstall. Artifact Hub shows it on the package page
+- **`artifacthub.io/category: networking`**, so the chart is listed under a category on Artifact Hub
+
+### Changed
+- **GenieACS image `1.2.16.11`**: `image.tag`, `appVersion` and `docker-compose.yml` updated to `1.2.16.11`, a rebuild of the same GenieACS 1.2.16
+
 ## Helm Chart [0.7.0] - 2026-12-14
 
 ### Added

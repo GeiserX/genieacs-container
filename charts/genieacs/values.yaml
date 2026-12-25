@@ -1,7 +1,7 @@
 image:
   repository: drumsergio/genieacs
   pullPolicy: IfNotPresent
-  tag: "1.2.16.10"
+  tag: "1.2.16.11"
 
 imagePullSecrets: []
 

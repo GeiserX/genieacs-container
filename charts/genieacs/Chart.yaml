@@ -2,8 +2,8 @@ apiVersion: v2
 name: genieacs
 description: A Helm chart for GenieACS - an open-source implementation of TR-069 ACS
 type: application
-version: 0.7.0
-appVersion: "1.2.16.10"
+version: 0.7.1
+appVersion: "1.2.16.11"
 keywords:
   - genieacs
   - tr-069
@@ -18,6 +18,7 @@ maintainers:
     email: acsdesk@protonmail.com
 annotations:
   category: Infrastructure
+  artifacthub.io/category: networking
 dependencies:
   - name: mongodb
     version: 18.6.0
