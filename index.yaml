@@ -2,6 +2,37 @@ apiVersion: v1
 entries:
   genieacs:
   - annotations:
+      artifacthub.io/category: networking
+      category: Infrastructure
+    apiVersion: v2
+    appVersion: 1.2.16.11
+    created: "2026-12-25T20:12:26.33195541Z"
+    dependencies:
+    - condition: mongodb.enabled
+      name: mongodb
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 18.6.0
+    description: A Helm chart for GenieACS - an open-source implementation of TR-069
+      ACS
+    digest: fa58047b05660f9e628226da89e475446ac8263a8a1874da96d7ced60881217a
+    home: https://genieacs.com
+    keywords:
+    - genieacs
+    - tr-069
+    - acs
+    - cpe
+    - device-management
+    maintainers:
+    - email: acsdesk@protonmail.com
+      name: Sergio Fernandez
+    name: genieacs
+    sources:
+    - https://github.com/genieacs/genieacs
+    type: application
+    urls:
+    - https://github.com/GeiserX/genieacs-container/releases/download/genieacs-0.7.1/genieacs-0.7.1.tgz
+    version: 0.7.1
+  - annotations:
       category: Infrastructure
     apiVersion: v2
     appVersion: 1.2.16.10
@@ -446,4 +477,4 @@ entries:
     urls:
     - https://github.com/GeiserX/genieacs-docker/releases/download/genieacs-0.1.3/genieacs-0.1.3.tgz
     version: 0.1.3
-generated: "2026-12-14T13:45:01.794110568Z"
+generated: "2026-12-25T20:12:26.332034798Z"
