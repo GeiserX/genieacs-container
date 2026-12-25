@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Docker image and Helm chart for GenieACS, the open-source TR-069 ACS. GenieACS and MongoDB on Docker Compose or Kubernetes.">
+        <meta name="description" content="Build the GenieACS image yourself with docker build or buildx for amd64 and arm64, see how releases are made, and send a pull request.">
       
       
       
@@ -36,7 +36,7 @@
     
     
       
-        <title>Development - genieacs-container</title>
+        <title>Build the GenieACS Docker image from source - genieacs-container</title>
       
     
     
@@ -122,7 +122,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Development
+              Build the GenieACS Docker image from source
             
           </span>
         </div>
@@ -904,7 +904,7 @@
 add <code>--push</code> with a tag in your own registry.</p>
 <p>Releases are not built by hand. When <code>Dockerfile</code>, <code>entrypoint.sh</code> or <code>config/</code> change on <code>main</code>, the
 <code>CI, Release &amp; Docker Publish</code> workflow builds amd64 and arm64, pushes <code>drumsergio/genieacs:&lt;version&gt;</code>
-(the upstream version plus a build number, for example <code>1.2.16.10</code>) and creates the GitHub release. A
+(the upstream version plus a build number, for example <code>1.2.16.11</code>) and creates the GitHub release. A
 manual run (<code>workflow_dispatch</code>) can set <code>version_override</code>, which replaces that version.</p>
 <h2 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h2>
 <p>Pull requests are welcome. Fork the repo, create a branch, make your change, and open a PR against <code>main</code>. CI runs ShellCheck, Hadolint, a container smoke test (default and non-root modes), Helm chart validation, and a strict docs build on every PR. A chart change releases when it lands on <code>main</code>. Report bugs on the
@@ -918,6 +918,9 @@ manual run (<code>workflow_dispatch</code>) can set <code>version_override</code
 
 
 
+
+  
+  
 
 
 

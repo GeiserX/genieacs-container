@@ -16,9 +16,11 @@
 
 ## Environment variables
 
-| Variable | Description | Default |
+The last column is what `docker-compose.yml` and the chart set. The image itself sets none of these, so with `docker run` pass the ones you need: without `GENIEACS_EXT_DIR`, GenieACS does not look in `/opt/genieacs/ext`, and without the access log paths those lines go to the service logs.
+
+| Variable | Description | Set by Compose and the chart |
 | --- | --- | --- |
-| `GENIEACS_MONGODB_CONNECTION_URL` | MongoDB connection string | Auto-configured when `mongodb.enabled=true` |
+| `GENIEACS_MONGODB_CONNECTION_URL` | MongoDB connection string | Compose: `mongodb://mongo/genieacs?authSource=admin`. Chart: built for you when `mongodb.enabled=true` |
 | `GENIEACS_UI_JWT_SECRET` | JWT secret for UI authentication | None, required. Generate one with `openssl rand -hex 32` |
 | `GENIEACS_EXT_DIR` | Extension scripts directory | `/opt/genieacs/ext` |
 | `GENIEACS_CWMP_ACCESS_LOG_FILE` | CWMP access log path | `/var/log/genieacs/genieacs-cwmp-access.log` |
@@ -26,15 +28,18 @@
 | `GENIEACS_FS_ACCESS_LOG_FILE` | FS access log path | `/var/log/genieacs/genieacs-fs-access.log` |
 | `GENIEACS_UI_ACCESS_LOG_FILE` | UI access log path | `/var/log/genieacs/genieacs-ui-access.log` |
 | `GENIEACS_DEBUG_FILE` | Debug log path | `/var/log/genieacs/genieacs-debug.yaml` |
+| `GENIEACS_FS_URL_PREFIX` | Address devices download files from, for example `https://files.example.com/` | Not set. GenieACS uses the host name of the ACS URL and port 7567 |
+
+Set `GENIEACS_FS_URL_PREFIX` when devices reach the file server at another address than the CWMP port, for example behind a proxy or with one LoadBalancer per Service on Kubernetes. Every other variable is in the [GenieACS documentation](<https://docs.genieacs.com/en/latest/environment-variables.html>); add the `GENIEACS_` prefix to the names there.
 
 ## Helm chart values
 
-The values people change; every key is in [values.yaml](<https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/values.yaml>).
+The values people change. Every key, with its default, is in the [chart README](<https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/README.md>) and in [values.yaml](<https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/values.yaml>).
 
 ```
 image:
   repository: drumsergio/genieacs
-  tag: "1.2.16.10"
+  tag: "1.2.16.11"
 
 replicaCount: 1
 
@@ -108,13 +113,15 @@ resources:
     memory: 2Gi
 ```
 
-Unknown keys and wrong types fail at `helm install`; the schema is `charts/genieacs/values.schema.json`.
+Wrong types fail at `helm install`; the schema is `charts/genieacs/values.schema.json`. Most unknown keys do not, so a misspelled value is ignored without a message. Check the result with `helm template` or `helm get manifest`.
 
 ## Security
 
 - The container starts as root so it can run cron, then `gosu` drops the GenieACS processes to the unprivileged `genieacs` user, uid 999.
 - You can also run strictly non-root (`--user 999:999` in Docker, or `runAsNonRoot: true` and `runAsUser: 999` with `capabilities.drop: [ALL]` in the Helm chart). In that mode, `entrypoint.sh` skips cron and logrotate and runs `supervisord` directly as uid 999.
-- In the Helm chart, `serviceAccount.automountServiceAccountToken` is `false` by default because GenieACS does not call the Kubernetes API. Set `networkPolicy.enabled: true` to restrict pod ingress to the four GenieACS ports and egress to DNS and MongoDB.
+- In the Helm chart, `serviceAccount.automountServiceAccountToken` is `false` by default because GenieACS does not call the Kubernetes API. Set `networkPolicy.enabled: true` to restrict pod ingress to the four GenieACS ports and egress to DNS and MongoDB. That egress rule also blocks connection requests from GenieACS to devices and extension scripts that call other hosts; add rules under `networkPolicy.egress` for those, and repeat the DNS and MongoDB rules there, because your list replaces the default one.
+- The NBI (port 7557) has no authentication: anyone who reaches it can read and change every device. Keep it off the internet. On one host, publish it as `127.0.0.1:7557:7557` in the compose file; on Kubernetes, leave its Service as `ClusterIP`.
+- The CWMP port accepts any device by default. To ask devices for a user name and password, set `cwmp.auth` under Admin \> Config, as the [GenieACS documentation](<https://docs.genieacs.com/en/latest/cpe-authentication.html>) describes.
 - `GENIEACS_UI_JWT_SECRET` signs the UI login tokens and has no default. The chart refuses to install or upgrade without it, and refuses an empty value or a placeholder such as `changeme`. Keep it in a Secret and point `uiJwtSecret.existingSecret` at it, so it never sits in a values file:
 
 ```

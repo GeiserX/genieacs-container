@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Docker image and Helm chart for GenieACS, the open-source TR-069 ACS. GenieACS and MongoDB on Docker Compose or Kubernetes.">
+        <meta name="description" content="Find out why the GenieACS console does not open, why a router never appears under Devices, or why MongoDB stops at startup, and how to fix it.">
       
       
       
@@ -36,7 +36,7 @@
     
     
       
-        <title>Troubleshooting - genieacs-container</title>
+        <title>Fix GenieACS in Docker: no console, device or MongoDB - genieacs-container</title>
       
     
     
@@ -122,7 +122,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Troubleshooting
+              Fix GenieACS in Docker: no console, device or MongoDB
             
           </span>
         </div>
@@ -1014,7 +1014,7 @@ same section shows how to raise it.</p>
 <h2 id="reporting-a-bug">Reporting a bug<a class="headerlink" href="#reporting-a-bug" title="Permanent link">&para;</a></h2>
 <p>Open an issue at https://github.com/GeiserX/genieacs-container/issues with:</p>
 <ul>
-<li>the image tag, for example <code>drumsergio/genieacs:1.2.16.10</code>, and the chart version if you use Helm</li>
+<li>the image tag, for example <code>drumsergio/genieacs:1.2.16.11</code>, and the chart version if you use Helm</li>
 <li>how you run it: Compose, <code>docker run</code> or Helm, and on which architecture</li>
 <li>the service logs: <code>docker compose exec genieacs tail -n 100 /var/log/genieacs/genieacs-cwmp.log</code> and the
   same for <code>nbi</code>, <code>fs</code> and <code>ui</code>, or <code>kubectl exec</code> into the pod for the same files</li>
@@ -1028,6 +1028,9 @@ same section shows how to raise it.</p>
 
 
 
+
+  
+  
 
 
 

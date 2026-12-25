@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Docker image and Helm chart for GenieACS, the open-source TR-069 ACS. GenieACS and MongoDB on Docker Compose or Kubernetes.">
+        <meta name="description" content="See how the GenieACS image is built, how supervisord runs its four services, how TR-069 fits in, and which Kubernetes objects the chart creates.">
       
       
       
@@ -36,7 +36,7 @@
     
     
       
-        <title>How it works - genieacs-container</title>
+        <title>What runs inside the GenieACS Docker image and Helm chart - genieacs-container</title>
       
     
     
@@ -122,7 +122,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              How it works
+              What runs inside the GenieACS Docker image and Helm chart
             
           </span>
         </div>
@@ -656,6 +656,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-genieacs-and-tr-069-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What GenieACS and TR-069 do
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-is-in-the-image" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -863,6 +874,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-genieacs-and-tr-069-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What GenieACS and TR-069 do
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-is-in-the-image" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -940,6 +962,14 @@
 
 
 <h1 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h1>
+<h2 id="what-genieacs-and-tr-069-do">What GenieACS and TR-069 do<a class="headerlink" href="#what-genieacs-and-tr-069-do" title="Permanent link">&para;</a></h2>
+<p>GenieACS is an ACS, an Auto Configuration Server. It manages customer equipment (CPE) such as routers,
+modems, ONTs, set-top boxes and VoIP phones over TR-069, a protocol also called CWMP. The device opens the
+session: it informs to the ACS URL, and the ACS answers with what it wants read or changed. That works in
+both directions for as long as the device is in service, so you can reboot it, change one setting or update
+its firmware remotely.</p>
+<p>DHCP option 66 is simpler and does less: it only tells a device which server to fetch its configuration
+from. The device does not report back, and there is no live session to change a setting in.</p>
 <h2 id="what-is-in-the-image">What is in the image<a class="headerlink" href="#what-is-in-the-image" title="Permanent link">&para;</a></h2>
 <p><code>drumsergio/genieacs</code> is built in three stages (<code>Dockerfile</code>):</p>
 <ol>
@@ -1002,7 +1032,7 @@ extension scripts directory and the logs are the only paths worth a volume.</p>
   login.</li>
 </ul>
 <h2 id="the-helm-chart">The Helm chart<a class="headerlink" href="#the-helm-chart" title="Permanent link">&para;</a></h2>
-<p><code>charts/genieacs</code> (0.7.0) creates:</p>
+<p><code>charts/genieacs</code> (0.7.1) creates:</p>
 <ul>
 <li>one Deployment (<code>replicaCount: 1</code>) running the image with the <code>env</code> block as environment, resource
   requests of 500m CPU and 2Gi memory, a 4Gi memory limit, liveness and readiness probes on port 3000,
@@ -1037,6 +1067,9 @@ is served from. See <a href="../development/">Development</a>.</p>
 
 
 
+
+  
+  
 
 
 

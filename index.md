@@ -33,7 +33,7 @@ This address is also the Helm chart repository: `helm repo add genieacs https://
 
 ## What it looks like
 
-The console is upstream GenieACS 1.2.16, served by image `1.2.16.10`. The devices in these screenshots are the [bundled simulator](<https://geiserx.github.io/genieacs-container/first-device/index.md#the-simulator>) (`--profile testing`), so you can see the same thing without hardware.
+The console is upstream GenieACS 1.2.16, served by image `1.2.16.11`. The devices in these screenshots are the [bundled simulator](<https://geiserx.github.io/genieacs-container/first-device/index.md#the-simulator>) (`--profile testing`), so you can see the same thing without hardware.
 
 ![The GenieACS Devices list: six simulated CPEs with serial number, product class, software version, IP, SSID, last inform and tags, and the filter bar above them](<https://geiserx.github.io/genieacs-container/images/screenshots/devices.png>)
 
@@ -56,7 +56,7 @@ Files: firmware devices download
 ## What is in the image
 
 - The four GenieACS services in one container, under supervisord: `genieacs-cwmp` on 7547 (the ACS URL devices inform to), `genieacs-nbi` on 7557 (the REST API), `genieacs-fs` on 7567 (the file server) and `genieacs-ui` on 3000 (the console).
-- GenieACS built from the upstream `v1.2.16` tag on Node 24, on Debian bookworm-slim. The image tag is the upstream version plus a build number: `1.2.16.10`.
+- GenieACS built from the upstream `v1.2.16` tag on Node 24, on Debian bookworm-slim. The image tag is the upstream version plus a build number: `1.2.16.11`.
 - Logs rotated for you: each service writes its own file under `/var/log/genieacs`, and cron runs logrotate daily, 30 days kept, compressed.
 - The GenieACS processes run as the unprivileged `genieacs` user (uid 999). Root is used once, to start cron, then dropped with `gosu`. You can also start the container directly as uid 999 (`runAsNonRoot: true`), which skips cron.
 - MongoDB is not in the image. Compose starts `mongo:9.0.4` beside it; the chart bundles a MongoDB subchart for evaluation or takes your own.

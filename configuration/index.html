@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Docker image and Helm chart for GenieACS, the open-source TR-069 ACS. GenieACS and MongoDB on Docker Compose or Kubernetes.">
+        <meta name="description" content="Look up the GenieACS ports 7547, 7557, 7567 and 3000, the volumes, the GENIEACS_ environment variables, the Helm values and security settings.">
       
       
       
@@ -36,7 +36,7 @@
     
     
       
-        <title>Configuration - genieacs-container</title>
+        <title>GenieACS Docker ports, environment variables, Helm values - genieacs-container</title>
       
     
     
@@ -122,7 +122,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Configuration
+              GenieACS Docker ports, environment variables, Helm values
             
           </span>
         </div>
@@ -1002,19 +1002,22 @@
   want them on the host.</li>
 </ul>
 <h2 id="environment-variables">Environment variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
+<p>The last column is what <code>docker-compose.yml</code> and the chart set. The image itself sets none of these, so with
+<code>docker run</code> pass the ones you need: without <code>GENIEACS_EXT_DIR</code>, GenieACS does not look in
+<code>/opt/genieacs/ext</code>, and without the access log paths those lines go to the service logs.</p>
 <table>
 <thead>
 <tr>
 <th>Variable</th>
 <th>Description</th>
-<th>Default</th>
+<th>Set by Compose and the chart</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>GENIEACS_MONGODB_CONNECTION_URL</code></td>
 <td>MongoDB connection string</td>
-<td>Auto-configured when <code>mongodb.enabled=true</code></td>
+<td>Compose: <code>mongodb://mongo/genieacs?authSource=admin</code>. Chart: built for you when <code>mongodb.enabled=true</code></td>
 </tr>
 <tr>
 <td><code>GENIEACS_UI_JWT_SECRET</code></td>
@@ -1051,14 +1054,24 @@
 <td>Debug log path</td>
 <td><code>/var/log/genieacs/genieacs-debug.yaml</code></td>
 </tr>
+<tr>
+<td><code>GENIEACS_FS_URL_PREFIX</code></td>
+<td>Address devices download files from, for example <code>https://files.example.com/</code></td>
+<td>Not set. GenieACS uses the host name of the ACS URL and port 7567</td>
+</tr>
 </tbody>
 </table>
+<p>Set <code>GENIEACS_FS_URL_PREFIX</code> when devices reach the file server at another address than the CWMP port, for
+example behind a proxy or with one LoadBalancer per Service on Kubernetes. Every other variable is in the
+<a href="https://docs.genieacs.com/en/latest/environment-variables.html">GenieACS documentation</a>; add the <code>GENIEACS_</code>
+prefix to the names there.</p>
 <h2 id="helm-chart-values">Helm chart values<a class="headerlink" href="#helm-chart-values" title="Permanent link">&para;</a></h2>
-<p>The values people change; every key is in
+<p>The values people change. Every key, with its default, is in the
+<a href="https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/README.md">chart README</a> and in
 <a href="https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/values.yaml">values.yaml</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">image</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">repository</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">drumsergio/genieacs</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="s">"1.2.16.10"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="s">"1.2.16.11"</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">replicaCount</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
@@ -1131,12 +1144,16 @@
 <a id="__codelineno-0-73" name="__codelineno-0-73" href="#__codelineno-0-73"></a><span class="w">    </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">500m</span>
 <a id="__codelineno-0-74" name="__codelineno-0-74" href="#__codelineno-0-74"></a><span class="w">    </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2Gi</span>
 </code></pre></div>
-<p>Unknown keys and wrong types fail at <code>helm install</code>; the schema is <code>charts/genieacs/values.schema.json</code>.</p>
+<p>Wrong types fail at <code>helm install</code>; the schema is <code>charts/genieacs/values.schema.json</code>. Most unknown keys do
+not, so a misspelled value is ignored without a message. Check the result with <code>helm template</code> or
+<code>helm get manifest</code>.</p>
 <h2 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The container starts as root so it can run cron, then <code>gosu</code> drops the GenieACS processes to the unprivileged <code>genieacs</code> user, uid 999.</li>
 <li>You can also run strictly non-root (<code>--user 999:999</code> in Docker, or <code>runAsNonRoot: true</code> and <code>runAsUser: 999</code> with <code>capabilities.drop: [ALL]</code> in the Helm chart). In that mode, <code>entrypoint.sh</code> skips cron and logrotate and runs <code>supervisord</code> directly as uid 999.</li>
-<li>In the Helm chart, <code>serviceAccount.automountServiceAccountToken</code> is <code>false</code> by default because GenieACS does not call the Kubernetes API. Set <code>networkPolicy.enabled: true</code> to restrict pod ingress to the four GenieACS ports and egress to DNS and MongoDB.</li>
+<li>In the Helm chart, <code>serviceAccount.automountServiceAccountToken</code> is <code>false</code> by default because GenieACS does not call the Kubernetes API. Set <code>networkPolicy.enabled: true</code> to restrict pod ingress to the four GenieACS ports and egress to DNS and MongoDB. That egress rule also blocks connection requests from GenieACS to devices and extension scripts that call other hosts; add rules under <code>networkPolicy.egress</code> for those, and repeat the DNS and MongoDB rules there, because your list replaces the default one.</li>
+<li>The NBI (port 7557) has no authentication: anyone who reaches it can read and change every device. Keep it off the internet. On one host, publish it as <code>127.0.0.1:7557:7557</code> in the compose file; on Kubernetes, leave its Service as <code>ClusterIP</code>.</li>
+<li>The CWMP port accepts any device by default. To ask devices for a user name and password, set <code>cwmp.auth</code> under Admin &gt; Config, as the <a href="https://docs.genieacs.com/en/latest/cpe-authentication.html">GenieACS documentation</a> describes.</li>
 <li><code>GENIEACS_UI_JWT_SECRET</code> signs the UI login tokens and has no default. The chart refuses to install or
   upgrade without it, and refuses an empty value or a placeholder such as <code>changeme</code>. Keep it in a Secret
   and point <code>uiJwtSecret.existingSecret</code> at it, so it never sits in a values file:</li>
@@ -1159,6 +1176,9 @@
 
 
 
+
+  
+  
 
 
 

@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Docker image and Helm chart for GenieACS, the open-source TR-069 ACS. GenieACS and MongoDB on Docker Compose or Kubernetes.">
+        <meta name="description" content="Install GenieACS and MongoDB step by step: Docker Compose, docker run with your own MongoDB, Ansible, or Helm and Helmfile on Kubernetes.">
       
       
       
@@ -36,7 +36,7 @@
     
     
       
-        <title>Getting started - genieacs-container</title>
+        <title>Install GenieACS with Docker Compose or Kubernetes (Helm) - genieacs-container</title>
       
     
     
@@ -122,7 +122,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Getting started
+              Install GenieACS with Docker Compose or Kubernetes (Helm)
             
           </span>
         </div>
@@ -526,6 +526,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ansible" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ansible
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#kubernetes-with-helm" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -553,6 +564,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Helmfile
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade-and-uninstall" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Upgrade and uninstall
       </span>
     </span>
   </a>
@@ -947,6 +969,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ansible" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ansible
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#kubernetes-with-helm" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -974,6 +1007,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Helmfile
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade-and-uninstall" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Upgrade and uninstall
       </span>
     </span>
   </a>
@@ -1030,14 +1074,20 @@
 
 
 <h1 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
-<p>Three ways to run it: Docker Compose (GenieACS plus MongoDB on one host), <code>docker run</code> against a MongoDB
-you already have, or the Helm chart on Kubernetes. The image is <code>drumsergio/genieacs</code> on Docker Hub, for
+<p>Pick the way that fits your host: <a href="#docker-compose">Docker Compose</a> (GenieACS plus MongoDB on one host),
+<a href="#docker-run"><code>docker run</code></a> against a MongoDB you already have, <a href="#ansible">Ansible</a> to set up the Compose
+stack on a server, or the <a href="#kubernetes-with-helm">Helm chart</a> on Kubernetes, also through
+<a href="#helmfile">Helmfile</a>. The image is <code>drumsergio/genieacs</code> on Docker Hub, for
 amd64 and arm64.</p>
 <h2 id="docker-compose">Docker Compose<a class="headerlink" href="#docker-compose" title="Permanent link">&para;</a></h2>
+<p>You need Docker with the Compose plugin; <code>docker compose version</code> prints a version when it is there. On a
+Linux server without Docker, Docker's own script installs both:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://get.docker.com<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+</code></pre></div>
 <p>The repository's <code>docker-compose.yml</code> runs GenieACS and MongoDB together. Fetch it and start the stack:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-fsSLO<span class="w"> </span>https://raw.githubusercontent.com/GeiserX/genieacs-container/main/docker-compose.yml
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"GENIEACS_UI_JWT_SECRET=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.env
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-fsSLO<span class="w"> </span>https://raw.githubusercontent.com/GeiserX/genieacs-container/main/docker-compose.yml
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"GENIEACS_UI_JWT_SECRET=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.env
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
 </code></pre></div>
 <p>This starts GenieACS (ports 7547, 7557, 7567 and 3000) and MongoDB (port 27017, inside the Compose network
 only). GenieACS waits for MongoDB to report healthy, so the UI takes about 30 seconds to come up. What
@@ -1046,22 +1096,31 @@ as <code>healthy</code>. The first visit shows the initialization wizard; accept
 and change the password. Then <a href="../first-device/">point a device at it</a>.</p>
 <p>The <code>echo</code> line writes a random <code>GENIEACS_UI_JWT_SECRET</code>, which signs the UI login tokens, to <code>.env</code>.
 The compose file has no default for it: without one, <code>docker compose up</code> stops with
-<code>required variable GENIEACS_UI_JWT_SECRET is missing a value</code>. Before you expose it, turn on MongoDB
-authentication; the commented lines in the file show how.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># View logs</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>genieacs
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Stop all services</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>docker<span class="w"> </span>compose<span class="w"> </span>down
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Stop and remove volumes</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
+<code>required variable GENIEACS_UI_JWT_SECRET is missing a value</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Before you run it on a server that others can reach</p>
+<p>The compose file publishes port 7557, the NBI, on every network interface, and that API has no
+authentication: anyone who reaches it can read and change every device. Docker's port rules also come
+before most host firewalls, <code>ufw</code> included. Change <code>"7557:7557"</code> to <code>"127.0.0.1:7557:7557"</code> in
+<code>docker-compose.yml</code>, or remove the line, then run <code>docker compose up -d</code> again. Turn on MongoDB
+authentication too; the commented lines in the file show how.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># View logs</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>genieacs
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Stop all services</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>docker<span class="w"> </span>compose<span class="w"> </span>down
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Stop and remove volumes</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
 </code></pre></div>
 <p>Two optional services sit behind profiles:</p>
 <ul>
 <li><code>genieacs-sim</code>: a simulated CPE for testing, <code>docker compose --profile testing up -d</code></li>
 <li><code>genieacs-mcp</code>: the MCP server, <code>docker compose --profile mcp up -d</code></li>
 </ul>
+<p>If you write your own compose file, mount a volume on <code>/opt/genieacs/ext</code> only. A volume or bind mount on
+<code>/opt</code> or <code>/opt/genieacs</code> can hide the GenieACS program files in the image, and then no service starts.</p>
 <h3 id="upgrading-from-mongo80">Upgrading from <code>mongo:8.0</code><a class="headerlink" href="#upgrading-from-mongo80" title="Permanent link">&para;</a></h3>
 <p>Until November 2026 the compose file ran <code>mongo:8.0</code>. MongoDB from 8.0 on crashes on Linux kernels 6.19
 through 7.0.13, so it stops at startup on them
@@ -1077,9 +1136,9 @@ upgraded to 7.0.14 or newer: no MongoDB from 8.0 on runs there.</p>
 <li>If <code>mongo:8.0</code> still starts on your host, back up and check the data's feature compatibility version
    (FCV):</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>mongo<span class="w"> </span>mongodump<span class="w"> </span>--archive<span class="w"> </span>--db<span class="w"> </span>genieacs<span class="w"> </span>&gt;<span class="w"> </span>genieacs-backup.archive
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>mongo<span class="w"> </span>mongosh<span class="w"> </span>--quiet<span class="w"> </span>--eval<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="s1">'db.adminCommand({getParameter: 1, featureCompatibilityVersion: 1})'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>mongo<span class="w"> </span>mongodump<span class="w"> </span>--archive<span class="w"> </span>--db<span class="w"> </span>genieacs<span class="w"> </span>&gt;<span class="w"> </span>genieacs-backup.archive
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>mongo<span class="w"> </span>mongosh<span class="w"> </span>--quiet<span class="w"> </span>--eval<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="s1">'db.adminCommand({getParameter: 1, featureCompatibilityVersion: 1})'</span>
 </code></pre></div>
 <p>It must say <code>8.0</code>. If it says <code>7.0</code> (a volume first created by <code>mongo:7.0</code>), raise it first:
    <code>db.adminCommand({setFeatureCompatibilityVersion: "8.0", confirm: true})</code>.
@@ -1087,46 +1146,104 @@ upgraded to 7.0.14 or newer: no MongoDB from 8.0 on runs there.</p>
    <code>docker compose up -d</code>. MongoDB 9.0 opens the data at FCV 8.0. Check that the console shows your
    devices and that they still inform before the next step.
 3. Finish the upgrade. After this step, going back to <code>mongo:8.0</code> needs the backup.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>mongo<span class="w"> </span>mongosh<span class="w"> </span>--quiet<span class="w"> </span>--eval<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="s1">'db.adminCommand({setFeatureCompatibilityVersion: "9.0", confirm: true})'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>mongo<span class="w"> </span>mongosh<span class="w"> </span>--quiet<span class="w"> </span>--eval<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="s1">'db.adminCommand({setFeatureCompatibilityVersion: "9.0", confirm: true})'</span>
 </code></pre></div>
 <p>If <code>mongo:9.0.4</code> exits with <code>Wrong mongod version</code>, the data is still at FCV 7.0. Start that volume once
 with <code>mongo:8.0</code> on a host whose kernel is older than 6.19 or 7.0.14 or newer, run step 1, then switch.</p>
 <h2 id="docker-run">Docker run<a class="headerlink" href="#docker-run" title="Permanent link">&para;</a></h2>
 <p>With a MongoDB you already run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--name<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">7547</span>:7547<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">7557</span>:7557<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">7567</span>:7567<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">3000</span>:3000<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">GENIEACS_MONGODB_CONNECTION_URL</span><span class="o">=</span>mongodb://your-mongo-host/genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">GENIEACS_UI_JWT_SECRET</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>drumsergio/genieacs:1.2.16.10
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--name<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">7547</span>:7547<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">127</span>.0.0.1:7557:7557<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">7567</span>:7567<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">3000</span>:3000<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">GENIEACS_MONGODB_CONNECTION_URL</span><span class="o">=</span>mongodb://your-mongo-host/genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">GENIEACS_UI_JWT_SECRET</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">GENIEACS_EXT_DIR</span><span class="o">=</span>/opt/genieacs/ext<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>-v<span class="w"> </span>genieacs_ext:/opt/genieacs/ext<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>drumsergio/genieacs:1.2.16.11
 </code></pre></div>
+<p>Port 7557 is the NBI, which has no authentication, so this command opens it to the host itself only.</p>
+<p><code>your-mongo-host</code> must resolve from inside the container, so <code>localhost</code> does not work there. This command
+makes a new JWT secret each time you run it, which logs everyone out; to recreate the container without
+that, keep the value and pass the same one.</p>
+<h2 id="ansible">Ansible<a class="headerlink" href="#ansible" title="Permanent link">&para;</a></h2>
+<p>This playbook puts the same Compose stack on a server that already has Docker with the Compose plugin. It
+needs the <code>community.docker</code> collection (<code>ansible-galaxy collection install community.docker</code>). Save it as
+<code>genieacs.yml</code> and run <code>ansible-playbook -i &lt;inventory&gt; genieacs.yml</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GenieACS and MongoDB with Docker Compose</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">genieacs</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">become</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">tasks</span><span class="p">:</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create the project directory</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">      </span><span class="nt">ansible.builtin.file</span><span class="p">:</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/opt/genieacs-compose</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">        </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">directory</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">        </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">"0750"</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Fetch docker-compose.yml, once</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">      </span><span class="nt">ansible.builtin.get_url</span><span class="p">:</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">        </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/GeiserX/genieacs-container/main/docker-compose.yml</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">        </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/opt/genieacs-compose/docker-compose.yml</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">        </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">"0640"</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">        </span><span class="nt">force</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Keep the NBI, which has no authentication, on the host itself</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">      </span><span class="nt">ansible.builtin.copy</span><span class="p">:</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">        </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/opt/genieacs-compose/docker-compose.override.yml</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">        </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">"0640"</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="w">        </span><span class="nt">content</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="w">          </span><span class="no">services:</span>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="w">            </span><span class="no">genieacs:</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="w">              </span><span class="no">ports: !override</span>
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="w">                </span><span class="no">- "7547:7547"</span>
+<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="w">                </span><span class="no">- "127.0.0.1:7557:7557"</span>
+<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="w">                </span><span class="no">- "7567:7567"</span>
+<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a><span class="w">                </span><span class="no">- "3000:3000"</span>
+<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a>
+<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Write a random UI JWT secret, once</span>
+<a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a><span class="w">      </span><span class="nt">ansible.builtin.copy</span><span class="p">:</span>
+<a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a><span class="w">        </span><span class="nt">content</span><span class="p">:</span><span class="w"> </span><span class="s">"GENIEACS_UI_JWT_SECRET={{</span><span class="nv"> </span><span class="s">lookup('ansible.builtin.password',</span><span class="nv"> </span><span class="s">'/dev/null',</span><span class="nv"> </span><span class="s">length=64,</span><span class="nv"> </span><span class="s">chars=['ascii_letters',</span><span class="nv"> </span><span class="s">'digits'])</span><span class="nv"> </span><span class="s">}}\n"</span>
+<a id="__codelineno-6-34" name="__codelineno-6-34" href="#__codelineno-6-34"></a><span class="w">        </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/opt/genieacs-compose/.env</span>
+<a id="__codelineno-6-35" name="__codelineno-6-35" href="#__codelineno-6-35"></a><span class="w">        </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">"0600"</span>
+<a id="__codelineno-6-36" name="__codelineno-6-36" href="#__codelineno-6-36"></a><span class="w">        </span><span class="nt">force</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<a id="__codelineno-6-37" name="__codelineno-6-37" href="#__codelineno-6-37"></a><span class="w">      </span><span class="nt">no_log</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<a id="__codelineno-6-38" name="__codelineno-6-38" href="#__codelineno-6-38"></a>
+<a id="__codelineno-6-39" name="__codelineno-6-39" href="#__codelineno-6-39"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Start the stack</span>
+<a id="__codelineno-6-40" name="__codelineno-6-40" href="#__codelineno-6-40"></a><span class="w">      </span><span class="nt">community.docker.docker_compose_v2</span><span class="p">:</span>
+<a id="__codelineno-6-41" name="__codelineno-6-41" href="#__codelineno-6-41"></a><span class="w">        </span><span class="nt">project_src</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/opt/genieacs-compose</span>
+</code></pre></div>
+<p><code>force: false</code> keeps the compose file and the secret of the first run, with any change you made to them. The
+override file replaces the port list of the compose file, whatever that says. <code>!override</code> needs Docker Compose
+2.24.4 or newer. To move to a newer compose file, delete the one on the server and run the playbook again, then
+repeat your own changes, such as MongoDB authentication.</p>
+<p>To manage presets, provisions and devices with Ansible
+once GenieACS runs, use the <a href="https://github.com/GeiserX/genieacs-ansible">genieacs-ansible</a> collection.</p>
 <h2 id="kubernetes-with-helm">Kubernetes with Helm<a class="headerlink" href="#kubernetes-with-helm" title="Permanent link">&para;</a></h2>
 <h3 id="install-from-the-chart-repository">Install from the chart repository<a class="headerlink" href="#install-from-the-chart-repository" title="Permanent link">&para;</a></h3>
 <p>Add the chart repository:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>helm<span class="w"> </span>repo<span class="w"> </span>add<span class="w"> </span>genieacs<span class="w"> </span>https://geiserx.github.io/genieacs-container
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>helm<span class="w"> </span>repo<span class="w"> </span>update
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>helm<span class="w"> </span>repo<span class="w"> </span>add<span class="w"> </span>genieacs<span class="w"> </span>https://geiserx.github.io/genieacs-container
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>helm<span class="w"> </span>repo<span class="w"> </span>update
 </code></pre></div>
 <p>Install GenieACS:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--create-namespace<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--set<span class="w"> </span>env.GENIEACS_UI_JWT_SECRET<span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--create-namespace<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>--set<span class="w"> </span>env.GENIEACS_UI_JWT_SECRET<span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span>
 </code></pre></div>
 <p>The chart has no default <code>GENIEACS_UI_JWT_SECRET</code>: without one, <code>helm install</code> and <code>helm upgrade</code> stop
 before touching the cluster with <code>GENIEACS_UI_JWT_SECRET is not set</code> and the commands to make one. The
 <code>--set</code> line above passes a random one. To keep it out of values files and the Deployment spec, put it in a
 Secret and name that Secret instead:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>genieacs
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>genieacs-ui-jwt<span class="w"> </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">GENIEACS_UI_JWT_SECRET</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span>--set<span class="w"> </span>uiJwtSecret.existingSecret<span class="o">=</span>genieacs-ui-jwt
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>genieacs
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>genieacs-ui-jwt<span class="w"> </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">GENIEACS_UI_JWT_SECRET</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span>--set<span class="w"> </span>uiJwtSecret.existingSecret<span class="o">=</span>genieacs-ui-jwt
 </code></pre></div>
 <p>What working looks like: <code>kubectl -n genieacs get pods</code> shows a <code>genieacs-...</code> pod and a
 <code>genieacs-mongodb-...</code> pod, both <code>Running</code> and <code>1/1</code> within about two minutes (the readiness probe waits
@@ -1134,38 +1251,39 @@ Secret and name that Secret instead:</p>
 chart's notes print the same command with local port 8080), then open http://localhost:3000 and run the
 wizard. Devices reach the ACS through the <code>genieacs-cwmp</code> Service; expose it with a LoadBalancer or a TCP
 route before a real CPE can inform.</p>
-<p>This deploys GenieACS with a MongoDB instance included by default (no auth). For production with MongoDB auth:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--create-namespace<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>--set<span class="w"> </span>mongodb.auth.enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>--set<span class="w"> </span>mongodb.auth.rootPassword<span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">24</span><span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>--set<span class="w"> </span>env.GENIEACS_UI_JWT_SECRET<span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span>
+<p>This deploys GenieACS with a MongoDB instance included by default (no auth). To turn authentication on in
+that MongoDB, set it at the first install; it does not apply to a database that already has data:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>--create-namespace<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>--set<span class="w"> </span>mongodb.auth.enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>--set<span class="w"> </span>mongodb.auth.rootPassword<span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">24</span><span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span>--set<span class="w"> </span>env.GENIEACS_UI_JWT_SECRET<span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span>
 </code></pre></div>
 <p>To use an external MongoDB (connection string inline):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>--create-namespace<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span>--set<span class="w"> </span>mongodb.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span>--set<span class="w"> </span>externalMongodb.url<span class="o">=</span>mongodb://your-mongo-host/genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span>--set<span class="w"> </span>env.GENIEACS_UI_JWT_SECRET<span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>--create-namespace<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span>--set<span class="w"> </span>mongodb.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span>--set<span class="w"> </span>externalMongodb.url<span class="o">=</span>mongodb://your-mongo-host/genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">  </span>--set<span class="w"> </span>env.GENIEACS_UI_JWT_SECRET<span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span>
 </code></pre></div>
 <p>To use an external MongoDB with the connection string sourced from a
 Kubernetes Secret (recommended for production: keeps credentials out
 of values files and out of the pod spec):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>genieacs
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>genieacs-mongodb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">connectionString</span><span class="o">=</span><span class="s2">"mongodb+srv://user:pass@cluster.example.net/genieacs?retryWrites=true"</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>genieacs-ui-jwt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">GENIEACS_UI_JWT_SECRET</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span>--set<span class="w"> </span>mongodb.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">  </span>--set<span class="w"> </span>externalMongodb.existingSecret<span class="o">=</span>genieacs-mongodb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">  </span>--set<span class="w"> </span>uiJwtSecret.existingSecret<span class="o">=</span>genieacs-ui-jwt
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>genieacs
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>genieacs-mongodb<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">connectionString</span><span class="o">=</span><span class="s2">"mongodb+srv://user:pass@cluster.example.net/genieacs?retryWrites=true"</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>genieacs-ui-jwt<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">GENIEACS_UI_JWT_SECRET</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>helm<span class="w"> </span>install<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">  </span>--set<span class="w"> </span>mongodb.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">  </span>--set<span class="w"> </span>externalMongodb.existingSecret<span class="o">=</span>genieacs-mongodb<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">  </span>--set<span class="w"> </span>uiJwtSecret.existingSecret<span class="o">=</span>genieacs-ui-jwt
 </code></pre></div>
 <p>This pattern integrates with External Secrets Operator, Sealed Secrets,
 Vault, and operators that write connection details to a Kubernetes
@@ -1181,11 +1299,39 @@ or self-hosted — and point the chart at it using
 <code>externalMongodb.existingSecret</code>.</p>
 </blockquote>
 <h3 id="helmfile">Helmfile<a class="headerlink" href="#helmfile" title="Permanent link">&para;</a></h3>
-<p>See the <a href="https://github.com/GeiserX/genieacs-container/tree/main/examples">examples directory</a> for a complete Helmfile deployment example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>helmfile<span class="w"> </span>-f<span class="w"> </span>examples/helmfile.yaml<span class="w"> </span>apply
+<p>The <a href="https://github.com/GeiserX/genieacs-container/tree/main/examples">examples directory</a> has a complete
+Helmfile deployment: the chart with its bundled MongoDB and MongoDB authentication on. It reads the UI JWT
+secret from a Kubernetes Secret, so create that first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/GeiserX/genieacs-container.git
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">cd</span><span class="w"> </span>genieacs-container
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>genieacs
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>genieacs-ui-jwt<span class="w"> </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">GENIEACS_UI_JWT_SECRET</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>helmfile<span class="w"> </span>-f<span class="w"> </span>examples/helmfile.yaml<span class="w"> </span>-i<span class="w"> </span>apply
 </code></pre></div>
+<p><code>-i</code> shows the changes and asks before it touches the cluster; leave it out in a pipeline. <code>apply</code> needs the
+<a href="https://github.com/databus23/helm-diff">helm-diff</a> plugin, which <code>helmfile init</code> installs.</p>
+<p><code>examples/genieacs-secrets.yaml</code> holds the MongoDB root password. Left empty, the subchart generates one. If
+you set it, do not commit the real value in plain text: encrypt the file with
+<a href="https://github.com/jkroepke/helm-secrets">helm-secrets</a>, and in <code>examples/helmfile.yaml</code> move it from
+<code>values:</code> to a <code>secrets:</code> list. Helmfile decrypts only the files under <code>secrets:</code>.</p>
+<h3 id="upgrade-and-uninstall">Upgrade and uninstall<a class="headerlink" href="#upgrade-and-uninstall" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>helm<span class="w"> </span>repo<span class="w"> </span>update
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>helm<span class="w"> </span>upgrade<span class="w"> </span>genieacs<span class="w"> </span>genieacs/genieacs<span class="w"> </span>--namespace<span class="w"> </span>genieacs<span class="w"> </span>--reset-then-reuse-values
+</code></pre></div>
+<p><code>--reset-then-reuse-values</code> (Helm 3.14 or newer) takes the new chart's defaults, among them the new image
+tag, and keeps the values you set. <code>--reuse-values</code> keeps the old chart's defaults too, so the image does not
+move. With <code>--set</code> or <code>-f</code> and neither flag, Helm forgets the values you do not repeat.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>helm<span class="w"> </span>uninstall<span class="w"> </span>genieacs<span class="w"> </span>--namespace<span class="w"> </span>genieacs
+</code></pre></div>
+<p>This also deletes the volume claims of the bundled MongoDB and of the extension scripts, so the devices,
+presets and files are gone with it. Back up first. An external MongoDB and the Secrets you created stay.</p>
 <h3 id="chart-values">Chart values<a class="headerlink" href="#chart-values" title="Permanent link">&para;</a></h3>
-<p>The chart values that matter are on <a href="../configuration/#helm-chart-values">Configuration</a>; the full file is
+<p>The chart values that matter are on <a href="../configuration/#helm-chart-values">Configuration</a>. The
+<a href="https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/README.md">chart README</a> lists every
+value with its default; the file itself is
 <a href="https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/values.yaml">values.yaml</a>.</p>
 
 
@@ -1195,6 +1341,9 @@ or self-hosted — and point the chart at it using
 
 
 
+
+  
+  
 
 
 
