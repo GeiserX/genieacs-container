@@ -9,7 +9,7 @@ For architecture, versioning, CI/CD, and coding conventions, read [CLAUDE.md](CL
 - Container build: `docker build -t genieacs:dev .`
 - Helm chart lint: `helm dependency build charts/genieacs && helm lint --strict charts/genieacs --set env.GENIEACS_UI_JWT_SECRET="$(openssl rand -hex 32)"`
 - Helm chart guard: `.github/scripts/chart-guard.sh`
-- Docs build and check: `python -m zensical build --clean --strict && python -I .github/scripts/site-check.py site`
+- Docs build and check: `python -m zensical build --clean --strict && python -I .github/scripts/site-check.py site && python -I .github/scripts/page-meta-check.py docs site`
 
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 

@@ -31,6 +31,7 @@ on:
       - 'overrides/**'
       - '.github/workflows/docs.yml'
       - '.github/scripts/site-check.py'
+      - '.github/scripts/page-meta-check.py'
       # Add every file a page includes with pymdownx.snippets.
   # No paths filter on pull requests: a filtered-out required check blocks the merge.
   pull_request:
@@ -73,6 +74,9 @@ jobs:
       - name: Check the built site
         run: python -I .github/scripts/site-check.py site
 
+      - name: Check page titles and descriptions
+        run: python -I .github/scripts/page-meta-check.py docs site
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
@@ -100,6 +104,9 @@ jobs:
 
       - name: Check the built site
         run: python -I .github/scripts/site-check.py site
+
+      - name: Check page titles and descriptions
+        run: python -I .github/scripts/page-meta-check.py docs site
 
       - name: Check out gh-pages
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
