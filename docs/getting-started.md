@@ -143,17 +143,25 @@ needs the `community.docker` collection (`ansible-galaxy collection install comm
         state: directory
         mode: "0750"
 
-    - name: Fetch docker-compose.yml
+    - name: Fetch docker-compose.yml, once
       ansible.builtin.get_url:
         url: https://raw.githubusercontent.com/GeiserX/genieacs-container/main/docker-compose.yml
         dest: /opt/genieacs-compose/docker-compose.yml
         mode: "0640"
+        force: false
 
     - name: Keep the NBI, which has no authentication, on the host itself
-      ansible.builtin.replace:
-        path: /opt/genieacs-compose/docker-compose.yml
-        regexp: '"7557:7557"'
-        replace: '"127.0.0.1:7557:7557"'
+      ansible.builtin.copy:
+        dest: /opt/genieacs-compose/docker-compose.override.yml
+        mode: "0640"
+        content: |
+          services:
+            genieacs:
+              ports: !override
+                - "7547:7547"
+                - "127.0.0.1:7557:7557"
+                - "7567:7567"
+                - "3000:3000"
 
     - name: Write a random UI JWT secret, once
       ansible.builtin.copy:
@@ -168,7 +176,12 @@ needs the `community.docker` collection (`ansible-galaxy collection install comm
         project_src: /opt/genieacs-compose
 ```
 
-`force: false` keeps the secret of the first run. To manage presets, provisions and devices with Ansible
+`force: false` keeps the compose file and the secret of the first run, with any change you made to them. The
+override file replaces the port list of the compose file, whatever that says. `!override` needs Docker Compose
+2.24.4 or newer. To move to a newer compose file, delete the one on the server and run the playbook again, then
+repeat your own changes, such as MongoDB authentication.
+
+To manage presets, provisions and devices with Ansible
 once GenieACS runs, use the [genieacs-ansible](https://github.com/GeiserX/genieacs-ansible) collection.
 
 ## Kubernetes with Helm

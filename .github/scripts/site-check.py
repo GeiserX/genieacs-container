@@ -39,7 +39,7 @@ Exit 1 on any of these, each printed as one ERROR line:
     site: the llmstxt plugin writes the copies, and only for pages its `sections` globs match.
   - a link that cannot be resolved to a file (a %00 in its path): an error, not a traceback;
   - an index.html that is not a content page (no md-content block, or a redirect stub);
-  - a page with no meta description, or two pages with the same description or the same
+  - a page with no <title> or no meta description, or two pages with the same description or the same
     <title>: a search result shows both. A page without its own `description:` gets the
     site_description, which only the home page may use;
   - a home page whose <title> starts with "Home" or "Inicio": it says nothing in a search
@@ -435,6 +435,8 @@ def main(site_dir: str, config_path: str) -> int:
         rel = page.relative_to(site)
         doc = parse(page)
         title = " ".join((doc.title or "").split())
+        if not title:
+            errors.add(f"{rel}: no <title>")
         if not doc.description:
             errors.add(f"{rel}: no meta description (set `description:` in the front matter)")
         elif page != index and doc.description == site_description:
