@@ -4,7 +4,7 @@ GenieACS manages a device once the device informs to it. A CPE (a router, an ONT
 
 ## Before the device: the console
 
-On its first visit, http://localhost:3000 shows the initialization wizard. Leave the six options ticked and click ABRACADABRA!: it creates the `admin` / `admin` user, three presets (`bootstrap`, `default`, `inform`), the device search filters, the Devices columns and the Overview chart. Log in as `admin` / `admin`. To change the password, log out and use Change password on the login page, or edit the user under Admin \> Users.
+On its first visit, http://localhost:3000 shows the initialization wizard. Leave the six options ticked and click ABRACADABRA!: it creates the `admin` / `admin` user, three presets (`bootstrap`, `default`, `inform`), the device search filters, the Devices columns and the Overview chart. Log in as `admin` / `admin`. To change the password, log out and use Change password on the login page, or edit the user under Admin \> Users. [Default login and ports](<https://geiserx.github.io/genieacs-container/login-and-ports/index.md>) has more, with a reset for a lost password.
 
 ![The initialization wizard with its six seed options](<https://geiserx.github.io/genieacs-container/images/screenshots/wizard.png>)
 

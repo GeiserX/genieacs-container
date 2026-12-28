@@ -4,6 +4,10 @@
 
 Port 3000 answers nothing for the first 30 to 60 seconds while GenieACS waits for MongoDB; `docker compose ps` shows `genieacs` as `starting`, then `healthy`. If it stays unhealthy, `docker compose logs genieacs` shows supervisord, and `docker compose exec genieacs tail -n 50 /var/log/genieacs/genieacs-ui.log` shows the reason, most often the MongoDB URL. Each service's errors are in its own file under `/var/log/genieacs/`; see [Usage](<https://geiserx.github.io/genieacs-container/usage/index.md#logs>).
 
+## The login fails
+
+`Incorrect username or password` with `admin` / `admin` means that the setup wizard has not run yet, or that the password was changed. [Default login and ports](<https://geiserx.github.io/genieacs-container/login-and-ports/index.md#when-the-login-fails>) covers both, and shows how to reset a lost password.
+
 ## A device never appears
 
 The ACS URL must reach port 7547 of the host, not `localhost` on the device. Check with `curl -i http://<host>:7547/` from the device's network: GenieACS answers `405 Method Not Allowed` to a bare GET, which is the right answer. Then run `docker compose exec genieacs tail -f /var/log/genieacs/genieacs-cwmp-access.log` while the device reboots. No line means the inform never arrived (network, ACS URL, a firewall); a line means the device is in MongoDB and the console's filter or a fault is hiding it.

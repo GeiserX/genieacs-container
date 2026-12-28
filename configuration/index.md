@@ -9,6 +9,8 @@
 | 7567 | FS | File Server for firmware/configuration files |
 | 3000 | UI | Web-based user interface |
 
+[Default login and ports](<https://geiserx.github.io/genieacs-container/login-and-ports/index.md>) has the address and the default login of each one.
+
 ## Volumes
 
 - `/opt/genieacs/ext`: extension scripts, mounted from the `ext_volume` volume in Compose and the chart's PersistentVolumeClaim.

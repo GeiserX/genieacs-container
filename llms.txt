@@ -10,6 +10,7 @@
 - [Getting started](<https://geiserx.github.io/genieacs-container/getting-started/index.md>)
 - [How it works](<https://geiserx.github.io/genieacs-container/how-it-works/index.md>)
 - [Home](<https://geiserx.github.io/genieacs-container/index.md>)
+- [Default login and ports](<https://geiserx.github.io/genieacs-container/login-and-ports/index.md>)
 - [Related projects](<https://geiserx.github.io/genieacs-container/related/index.md>)
 - [Tools & Discounts](<https://geiserx.github.io/genieacs-container/tools/index.md>)
 - [Troubleshooting](<https://geiserx.github.io/genieacs-container/troubleshooting/index.md>)

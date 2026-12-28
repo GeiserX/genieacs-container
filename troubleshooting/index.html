@@ -452,6 +452,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../login-and-ports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Default login and ports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../first-device/" class="md-nav__link">
         
   
@@ -694,6 +721,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-login-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The login fails
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-device-never-appears" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -896,6 +934,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-login-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The login fails
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-device-never-appears" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -991,6 +1040,10 @@
 <code>docker compose exec genieacs tail -n 50 /var/log/genieacs/genieacs-ui.log</code> shows the reason, most often
 the MongoDB URL. Each service's errors are in its own file under <code>/var/log/genieacs/</code>; see
 <a href="../usage/#logs">Usage</a>.</p>
+<h2 id="the-login-fails">The login fails<a class="headerlink" href="#the-login-fails" title="Permanent link">&para;</a></h2>
+<p><code>Incorrect username or password</code> with <code>admin</code> / <code>admin</code> means that the setup wizard has not run yet, or that
+the password was changed. <a href="../login-and-ports/#when-the-login-fails">Default login and ports</a> covers both, and
+shows how to reset a lost password.</p>
 <h2 id="a-device-never-appears">A device never appears<a class="headerlink" href="#a-device-never-appears" title="Permanent link">&para;</a></h2>
 <p>The ACS URL must reach port 7547 of the host, not <code>localhost</code> on the device. Check with
 <code>curl -i http://&lt;host&gt;:7547/</code> from the device's network: GenieACS answers <code>405 Method Not Allowed</code> to a
