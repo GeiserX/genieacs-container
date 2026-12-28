@@ -50,6 +50,7 @@ The documentation lives at **[geiserx.github.io/genieacs-container](https://geis
 
 - [Getting started](https://geiserx.github.io/genieacs-container/getting-started/): Docker Compose, `docker run`, Ansible, Helm with a bundled, external or Secret-sourced MongoDB, Helmfile
 - [Helm chart README](https://github.com/GeiserX/genieacs-container/blob/main/charts/genieacs/README.md): every chart value with its default, upgrade and uninstall
+- [Default login and ports](https://geiserx.github.io/genieacs-container/login-and-ports/): the web UI address, `admin` / `admin`, every port, changing or resetting the password
 - [Your first device](https://geiserx.github.io/genieacs-container/first-device/): the ACS URL on a CPE, the simulator, what a device looks like once it informs
 - [Configuration](https://geiserx.github.io/genieacs-container/configuration/): ports, volumes, environment variables, chart values, security
 - [Usage](https://geiserx.github.io/genieacs-container/usage/): the four services, the simulator and MCP profiles, extension scripts, logs
