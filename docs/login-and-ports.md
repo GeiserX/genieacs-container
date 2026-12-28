@@ -39,22 +39,24 @@ On Kubernetes, the four Services are reachable only inside the cluster by defaul
 
 ## The first login
 
-A new installation has no users, so `admin` / `admin` fails until you run the wizard:
+A new installation has no users, so `admin` / `admin` fails until you run the wizard. Until then, anyone who
+opens port 3000 can run it. The web UI is also plain HTTP, so others on the network can read a password that you
+type.
+
+If people you do not trust can reach the server, open port 3000 to the server only, before you start GenieACS.
+Change `"3000:3000"` to `"127.0.0.1:3000:3000"` in `docker-compose.yml`. If you use the
+[Ansible playbook](getting-started.md#ansible), change that line in the playbook, because its override file
+replaces the port list. Then open an SSH tunnel from your computer, and use `localhost` as the `<host>` below:
+
+```bash
+ssh -L 3000:127.0.0.1:3000 <user>@<server>
+```
 
 1. Open `http://<host>:3000`. The initialization wizard appears.
 2. Leave "Users, roles and permissions" ticked and click ABRACADABRA!. This creates the `admin` user.
 3. Log in as `admin` / `admin`, then change the password.
 
-Until a user exists, anyone who opens port 3000 can run the wizard. The web UI is also plain HTTP, so others on
-the network can read a password that you type. If people you do not trust can reach the server, open the port to
-the server only before you start GenieACS: write `"127.0.0.1:3000:3000"` in `docker-compose.yml`. Then use an
-SSH tunnel from your computer, and open `http://localhost:3000`:
-
-```bash
-ssh -L 3000:127.0.0.1:3000 <user>@<host>
-```
-
-For daily use, put a reverse proxy with HTTPS in front of the web UI.
+For daily use from other computers, put a reverse proxy with HTTPS in front of the web UI.
 
 ## Change the password
 
@@ -62,7 +64,7 @@ Log out, then click Change password on the login page. It asks for the username,
 new one. An administrator can also change any user's password under Admin > Users.
 
 A new password does not end sessions that are already open. To log everyone out, change
-`GENIEACS_UI_JWT_SECRET` in `.env`. A value in your shell wins over `.env`, so clear it before you start
+`GENIEACS_UI_JWT_SECRET` in `.env`. Stay logged in with one browser, to check the result. A value in your shell wins over `.env`, so clear it before you start
 GenieACS again:
 
 ```bash
@@ -70,7 +72,7 @@ unset GENIEACS_UI_JWT_SECRET
 docker compose up -d
 ```
 
-It worked if your own browser asks you to log in again.
+Then reload the page in that browser. If it asks you to log in, the old sessions have ended.
 
 If you use the MCP server from the compose file, put the new password in its `ACS_PASS` too.
 
@@ -107,7 +109,7 @@ docker compose exec -T mongo mongosh --quiet genieacs --eval 'db.users.find({}, 
 
 | What you see | Why | What to do |
 |---|---|---|
-| `Incorrect username or password` with `admin` / `admin` | The wizard has not run, or somebody changed the password | Open `http://<host>:3000` again. If the wizard appears, run it. If not, [reset the password](#reset-a-lost-password) |
+| `Incorrect username or password` with `admin` / `admin` | The wizard has not run, or somebody changed the password | Open the web UI again. If the wizard appears, run it as in [The first login](#the-first-login). If not, [reset the password](#reset-a-lost-password) |
 | `UI_JWT_SECRET is not set` | The container started without `GENIEACS_UI_JWT_SECRET` | Set it, as [Getting started](getting-started.md#docker-run) shows, and create the container again |
 | You are logged out each time you recreate the container | The secret changes each time | Keep one value in `.env` or in a Kubernetes Secret |
 | Port 3000 does not answer | GenieACS is still starting, or cannot reach MongoDB | See [Troubleshooting](troubleshooting.md#the-console-does-not-open) |
