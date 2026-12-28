@@ -45,7 +45,16 @@ A new installation has no users, so `admin` / `admin` fails until you run the wi
 2. Leave "Users, roles and permissions" ticked and click ABRACADABRA!. This creates the `admin` user.
 3. Log in as `admin` / `admin`, then change the password.
 
-Do this right after you start GenieACS. Until a user exists, anyone who opens port 3000 can run the wizard.
+Until a user exists, anyone who opens port 3000 can run the wizard. The web UI is also plain HTTP, so others on
+the network can read a password that you type. If people you do not trust can reach the server, open the port to
+the server only before you start GenieACS: write `"127.0.0.1:3000:3000"` in `docker-compose.yml`. Then use an
+SSH tunnel from your computer, and open `http://localhost:3000`:
+
+```bash
+ssh -L 3000:127.0.0.1:3000 <user>@<host>
+```
+
+For daily use, put a reverse proxy with HTTPS in front of the web UI.
 
 ## Change the password
 
@@ -53,35 +62,40 @@ Log out, then click Change password on the login page. It asks for the username,
 new one. An administrator can also change any user's password under Admin > Users.
 
 A new password does not end sessions that are already open. To log everyone out, change
-`GENIEACS_UI_JWT_SECRET` in `.env` and run `docker compose up -d`.
+`GENIEACS_UI_JWT_SECRET` in `.env`. A value in your shell wins over `.env`, so clear it before you start
+GenieACS again:
+
+```bash
+unset GENIEACS_UI_JWT_SECRET
+docker compose up -d
+```
+
+It worked if your own browser asks you to log in again.
 
 If you use the MCP server from the compose file, put the new password in its `ACS_PASS` too.
 
 ## Reset a lost password
 
 If another administrator can still log in, they can set a new password under Admin > Users. If not, write one
-into MongoDB. Run this in the folder of `docker-compose.yml`. Type the new password after the first line and
-press Enter. The terminal does not show it:
+into MongoDB. Run this in the folder of `docker-compose.yml`. It asks for the new password and does not show
+it:
 
 ```bash
-read -rs NEW_PASSWORD
-```
-
-```bash
-docker compose exec -T -e NEW_PASSWORD="$NEW_PASSWORD" mongo mongosh --quiet genieacs --eval '
+docker compose exec mongo mongosh --quiet genieacs --eval '
 const c = require("crypto");
+const text = passwordPrompt();
 const salt = c.randomBytes(64).toString("hex");
-const password = c.pbkdf2Sync(process.env.NEW_PASSWORD, salt, 10000, 128, "sha512").toString("hex");
+const password = c.pbkdf2Sync(text, salt, 10000, 128, "sha512").toString("hex");
 const r = db.users.updateOne({_id: "admin"}, {$set: {salt, password}});
 db.cache.deleteOne({_id: "ui-local-cache-hash"});
 print(r.matchedCount ? "password changed" : "there is no user called admin");
-' < /dev/null
-unset NEW_PASSWORD
+'
 ```
 
 The new password works within five seconds. The command changes only that user's password, so roles, other
 users and devices stay as they are. With MongoDB authentication on, add
-`-u root -p <password> --authenticationDatabase admin` after `--quiet`.
+`-u root --authenticationDatabase admin` after `--quiet`. It then asks for the MongoDB password first, and for
+the new GenieACS password second.
 
 If it prints `there is no user called admin`, list the usernames, then put the right one in place of `admin`:
 
