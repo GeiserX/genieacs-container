@@ -14,6 +14,12 @@ Port 3000 answers nothing for the first 30 to 60 seconds while GenieACS waits fo
 the MongoDB URL. Each service's errors are in its own file under `/var/log/genieacs/`; see
 [Usage](usage.md#logs).
 
+## The login fails
+
+`Incorrect username or password` with `admin` / `admin` means that the setup wizard has not run yet, or that
+the password was changed. [Default login and ports](login-and-ports.md#when-the-login-fails) covers both, and
+shows how to reset a lost password.
+
 ## A device never appears
 
 The ACS URL must reach port 7547 of the host, not `localhost` on the device. Check with

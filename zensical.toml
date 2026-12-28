@@ -23,6 +23,7 @@ nav = [
   { Home = "index.md" },
   { "Get started" = [
       { "Getting started" = "getting-started.md" },
+      { "Default login and ports" = "login-and-ports.md" },
       { "Your first device" = "first-device.md" },
       { Usage = "usage.md" },
     ] },
